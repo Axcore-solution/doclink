@@ -44,7 +44,8 @@
   if (session('status')) $flash[] = ['type' => 'success', 'title' => session('status'), 'message' => null];
 @endphp
 <div class="toasts" aria-live="polite"></div>
-<script>window.I18N = @json(['locale' => \Axcore\CoreSaas\Support\Locales::htmlLang(), 'dismiss' => __('app.js.dismiss'), 'cancel' => __('app.js.cancel'), 'confirm' => __('app.js.confirm'), 'areYouSure' => __('app.js.are_you_sure'), 'close' => __('app.js.close'), 'loading' => __('app.js.loading'), 'signed' => __('app.js.signed')]);</script>
+@php $i18n = ['locale' => \Axcore\CoreSaas\Support\Locales::htmlLang(), 'dismiss' => __('app.js.dismiss'), 'cancel' => __('app.js.cancel'), 'confirm' => __('app.js.confirm'), 'areYouSure' => __('app.js.are_you_sure'), 'close' => __('app.js.close'), 'loading' => __('app.js.loading'), 'signed' => __('app.js.signed')]; @endphp
+<script>window.I18N = @json($i18n);</script>
 <script type="application/json" id="flash-data">@json($flash)</script>
 <script src="/assets/app.js?v={{ $assetVersion }}" defer></script>
 </body>
