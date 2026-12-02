@@ -16,7 +16,7 @@
 <div class="auth">
   <section class="auth-art" aria-hidden="true">
     <span class="shape s1"></span><span class="shape s2"></span><span class="shape s3"></span><span class="stripe"></span>
-    <a class="logo" href="/"><img src="/assets/brand/doclink-logo-white.png" alt="Doclink" width="158" height="34"></a>
+    <a class="logo" href="/"><img src="/assets/brand/doclink-logo-white.png" alt="Doclink" width="168" height="56"></a>
     <h2>Run your clinic, <span>not your paperwork.</span></h2>
     <p class="lead">Appointments, patient files, prescriptions and billing in one place, on your phone or desktop.</p>
     <div class="auth-points">

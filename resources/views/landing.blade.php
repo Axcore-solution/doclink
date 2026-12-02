@@ -46,9 +46,9 @@ p{margin:0}a{color:inherit;text-decoration:none}img{display:block;max-width:100%
 /* header */
 .hdr{position:sticky;top:0;z-index:50;background:rgba(8,22,31,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.06);transition:background .3s,box-shadow .3s}
 .hdr.sc{background:rgba(8,22,31,.96);box-shadow:0 8px 24px -12px rgba(0,0,0,.5)}
-.hdr-in{display:flex;align-items:center;justify-content:space-between;height:68px;transition:height .3s}
-.hdr.sc .hdr-in{height:58px}
-.hdr img.logo{height:30px;width:auto}
+.hdr-in{display:flex;align-items:center;justify-content:space-between;height:76px;transition:height .3s}
+.hdr.sc .hdr-in{height:64px}
+.hdr img.logo{height:42px;width:auto}
 .nav{display:none;gap:4px}
 .nav a{padding:9px 13px;border-radius:10px;font-size:14px;font-weight:500;color:rgba(255,255,255,.75);transition:color .2s,background .2s}
 .nav a:hover{color:#fff;background:rgba(255,255,255,.07)}
@@ -166,7 +166,7 @@ details p{padding:0 22px 20px;color:var(--ink-5);font-size:15px}
 .form button{width:100%;margin-top:18px}
 footer{background:#050f16;color:rgba(255,255,255,.62);padding:48px 0 30px;font-size:14px}
 .fgrid2{display:grid;gap:28px}@media (min-width:760px){.fgrid2{grid-template-columns:1.4fr 1fr 1fr}}
-footer img.logo{height:30px;margin-bottom:14px}
+footer img.logo{height:40px;margin-bottom:14px}
 footer h4{color:#fff;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px;font-family:'Inter'}
 footer a:hover{color:#fff}footer li{margin-bottom:8px;list-style:none}footer ul{padding:0;margin:0}
 .by{display:flex;align-items:center;gap:9px;margin-top:16px;color:rgba(255,255,255,.8)}.by img{height:22px;width:22px;margin:0}
@@ -179,7 +179,7 @@ footer a:hover{color:#fff}footer li{margin-bottom:8px;list-style:none}footer ul{
 <body>
 <header class="hdr" id="hdr">
   <div class="wrap hdr-in">
-    <a href="/" aria-label="Doclink home"><img class="logo" src="/assets/brand/doclink-logo-white.png" alt="Doclink" width="140" height="30"></a>
+    <a href="/" aria-label="Doclink home"><img class="logo" src="/assets/brand/doclink-logo-white.png" alt="Doclink" width="126" height="42"></a>
     <nav class="nav" aria-label="Main"><a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav>
     <div class="hdr-cta">
       <a href="/login" class="btn btn-g">Log in</a>
@@ -320,7 +320,7 @@ footer a:hover{color:#fff}footer li{margin-bottom:8px;list-style:none}footer ul{
 <footer>
   <div class="wrap">
     <div class="fgrid2">
-      <div><img class="logo" src="/assets/brand/doclink-logo-white.png" alt="Doclink" width="140" height="30"><p style="max-width:340px">Clinic management with online booking for every doctor.</p>
+      <div><img class="logo" src="/assets/brand/doclink-logo-white.png" alt="Doclink" width="126" height="42"><p style="max-width:340px">Clinic management with online booking for every doctor.</p>
         <a class="by" href="https://axcore.org" target="_blank" rel="noopener"><img src="/assets/brand/axcore-mark-white.png" alt="" width="22" height="22"><span>Doclink is built by Axcore Solutions</span></a></div>
       <div><h4>Product</h4><ul><li><a href="#features">Features</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#faq">FAQ</a></li><li><a href="/login">Log in</a></li></ul></div>
       <div><h4>Contact</h4><ul><li><a href="mailto:mail@axcore.org">mail@axcore.org</a></li><li><a href="https://wa.me/393522011812" target="_blank" rel="noopener">WhatsApp +39 352 201 1812</a></li><li><a href="https://axcore.org" target="_blank" rel="noopener">axcore.org</a></li></ul></div>

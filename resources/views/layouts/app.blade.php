@@ -49,7 +49,7 @@
 <div class="shell">
   <aside class="sidebar" id="sidebar" aria-label="Main navigation">
     <div class="sidebar-logo">
-      <a href="{{ route('dashboard') }}" aria-label="Doclink home"><img src="/assets/brand/doclink-logo-white.png" alt="Doclink" width="130" height="28"></a>
+      <a href="{{ route('dashboard') }}" aria-label="Doclink home"><img src="/assets/brand/doclink-logo-white.png" alt="Doclink" width="126" height="42"></a>
       <button class="btn btn-ghost btn-icon btn-sm menu-close" type="button" data-drawer-toggle aria-label="Close menu" style="color:#fff;display:none"><x-icon name="x" /></button>
     </div>
 
