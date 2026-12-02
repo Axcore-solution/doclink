@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>@yield('title') · {{ $org->name }}</title>
+<meta name="description" content="@yield('description', 'Book an appointment online at '.$org->name)">
+<meta name="theme-color" content="#0a1722">
+<link rel="icon" href="/assets/brand/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/app.css?v={{ $assetVersion }}">
+@yield('head')
+<style>
+  body{background:radial-gradient(60% 40% at 0% 0%,rgba(20,163,146,.14),transparent 60%),radial-gradient(50% 40% at 100% 0%,rgba(30,143,220,.12),transparent 60%),var(--bg)}
+  .pub-top{display:flex;align-items:center;gap:12px;max-width:1080px;margin:0 auto;padding:20px 20px 0}
+  .pub-top img{max-height:42px;max-width:180px}
+  .pub-top b{font:600 16px var(--font-display)}
+  .pub-wrap{max-width:1080px;margin:0 auto;padding:22px 20px 60px}
+  .pub-foot{max-width:1080px;margin:0 auto;padding:0 20px 36px;font-size:12.5px;color:var(--ink-400);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  .pub-foot a{font-weight:600;color:var(--ink-500)}
+</style>
+</head>
+<body>
+<header class="pub-top">
+  @if ($org->logoUrl())<img src="{{ $org->logoUrl() }}" alt="{{ $org->name }}">@else<span class="avatar c1">{{ $org->initials() }}</span>@endif
+  <b>{{ $org->name }}</b>
+</header>
+<main class="pub-wrap">@yield('content')</main>
+<footer class="pub-foot">
+  <span>{{ $org->address }}{{ $org->phone ? ' · '.$org->phone : '' }}</span>
+  <span>Booking by Doclink · Powered by <a href="https://axcore.org" target="_blank" rel="noopener">Axcore Solutions</a></span>
+</footer>
+<div class="toasts"></div>
+<script src="/assets/app.js?v={{ $assetVersion }}" defer></script>
+@yield('scripts')
+</body>
+</html>

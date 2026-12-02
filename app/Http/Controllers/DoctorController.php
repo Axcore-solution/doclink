@@ -1,0 +1,160 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Doctor;
+use App\Models\User;
+use Axcore\CoreSaas\Support\Tenant;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
+use Spatie\Permission\Models\Role;
+
+class DoctorController extends Controller
+{
+    public function index(): View
+    {
+        return view('doctors.index', ['doctors' => Doctor::with('user')->orderByDesc('active')->orderBy('name')->get()]);
+    }
+
+    public function create(): View
+    {
+        abort_unless(auth()->user()->hasRole('owner'), 403);
+
+        return view('doctors.form', ['doctor' => new Doctor(['slot_minutes' => 20, 'accepts_clinic' => true, 'working_hours' => self::defaultHours()]), 'canLinkSelf' => ! Doctor::where('user_id', auth()->id())->exists()]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        abort_unless(auth()->user()->hasRole('owner'), 403);
+        $data = $this->validated($request);
+        $isSelf = $request->boolean('is_me') && ! Doctor::where('user_id', auth()->id())->exists();
+
+        $request->validate(['email' => [$isSelf ? 'nullable' : 'required', 'email', 'max:160', 'unique:users,email']]);
+
+        $password = null;
+        if ($isSelf) {
+            $user = auth()->user();
+        } else {
+            $password = Str::password(12, symbols: false);
+            $user = User::create(['organization_id' => Tenant::id(), 'name' => $data['name'], 'email' => $request->input('email'), 'password' => $password]);
+            $user->assignRole(Role::findOrCreate('doctor', 'web'));
+        }
+
+        $doctor = Doctor::create($data + ['organization_id' => Tenant::id(), 'user_id' => $user->id, 'slug' => Doctor::uniqueSlug($data['name'])]);
+        $this->savePhoto($request, $doctor);
+
+        return redirect()->route('doctors.index')->with('status', $data['name'].' added')
+            ->with('status_detail', $password ? 'Login: '.$user->email.' · temporary password: '.$password.' (share it privately, they can reset it)' : 'Your public booking page is live.');
+    }
+
+    public function edit(Doctor $doctor): View
+    {
+        $this->authorizeEdit($doctor);
+
+        return view('doctors.form', ['doctor' => $doctor, 'canLinkSelf' => false]);
+    }
+
+    public function update(Request $request, Doctor $doctor): RedirectResponse
+    {
+        $this->authorizeEdit($doctor);
+        $data = $this->validated($request);
+        $doctor->update($data);
+        $this->savePhoto($request, $doctor);
+
+        return redirect()->route('doctors.index')->with('status', 'Profile saved')->with('status_detail', 'Your public page is up to date.');
+    }
+
+    public function destroy(Doctor $doctor): RedirectResponse
+    {
+        abort_unless(auth()->user()->hasRole('owner'), 403);
+        $doctor->update(['active' => ! $doctor->active]);
+
+        return back()->with('status', $doctor->active ? 'Doctor reactivated' : 'Doctor hidden from booking');
+    }
+
+    private function authorizeEdit(Doctor $doctor): void
+    {
+        abort_unless(auth()->user()->hasRole('owner') || $doctor->user_id === auth()->id(), 403);
+    }
+
+    public static function defaultHours(): array
+    {
+        $h = [];
+        foreach (['mon', 'tue', 'wed', 'thu', 'fri'] as $d) {
+            $h[$d] = [['09:00', '13:00'], ['15:00', '18:00']];
+        }
+
+        return $h;
+    }
+
+    private function validated(Request $request): array
+    {
+        $rules = [
+            'name' => ['required', 'string', 'max:120'],
+            'qualification' => ['nullable', 'string', 'max:200'],
+            'specialty' => ['nullable', 'string', 'max:120'],
+            'registration_no' => ['nullable', 'string', 'max:60'],
+            'bio' => ['nullable', 'string', 'max:3000'],
+            'phone' => ['nullable', 'string', 'max:40'],
+            'languages' => ['nullable', 'string', 'max:160'],
+            'fee' => ['nullable', 'numeric', 'min:0', 'max:1000000'],
+            'online_fee' => ['nullable', 'numeric', 'min:0', 'max:1000000'],
+            'slot_minutes' => ['required', 'integer', 'between:5,120'],
+            'hours' => ['nullable', 'array'],
+            'photo' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+        ];
+        foreach (array_keys(Doctor::DAYS) as $d) {
+            $rules["hours.$d.*.0"] = ['nullable', 'date_format:H:i'];
+            $rules["hours.$d.*.1"] = ['nullable', 'date_format:H:i', "after:hours.$d.*.0"];
+        }
+        $data = $request->validate($rules);
+
+        $hours = [];
+        foreach (array_keys(Doctor::DAYS) as $d) {
+            $hours[$d] = array_values(array_filter($data['hours'][$d] ?? [], fn ($w) => ! empty($w[0]) && ! empty($w[1])));
+        }
+
+        return [
+            'name' => $data['name'], 'qualification' => $data['qualification'] ?? null, 'specialty' => $data['specialty'] ?? null,
+            'registration_no' => $data['registration_no'] ?? null, 'bio' => $data['bio'] ?? null, 'phone' => $data['phone'] ?? null,
+            'languages' => $data['languages'] ?? null, 'fee_cents' => (int) round(($data['fee'] ?? 0) * 100), 'online_fee_cents' => (int) round(($data['online_fee'] ?? 0) * 100),
+            'slot_minutes' => $data['slot_minutes'], 'accepts_clinic' => $request->boolean('accepts_clinic'), 'accepts_online' => $request->boolean('accepts_online'),
+            'public' => $request->boolean('public'), 'working_hours' => $hours,
+        ];
+    }
+
+    /** Re-encodes the upload as a square-ish JPEG (max 700px): strips metadata and keeps pages light. */
+    private function savePhoto(Request $request, Doctor $doctor): void
+    {
+        if (! $request->hasFile('photo')) {
+            return;
+        }
+        /** @var UploadedFile $file */
+        $file = $request->file('photo');
+        $src = @imagecreatefromstring((string) file_get_contents($file->getRealPath()));
+        if (! $src) {
+            return;
+        }
+        [$w, $h] = [imagesx($src), imagesy($src)];
+        $side = min($w, $h);
+        $dst = imagecreatetruecolor(700, 700);
+        imagefill($dst, 0, 0, imagecolorallocate($dst, 255, 255, 255));
+        imagecopyresampled($dst, $src, 0, 0, (int) (($w - $side) / 2), (int) (($h - $side) / 4), 700, 700, $side, $side);
+        ob_start();
+        imagejpeg($dst, null, 86);
+        $jpg = (string) ob_get_clean();
+        imagedestroy($src);
+        imagedestroy($dst);
+
+        $path = 'doctors/'.$doctor->organization_id.'-'.$doctor->id.'-'.Str::lower(Str::random(10)).'.jpg';
+        Storage::disk('public')->put($path, $jpg);
+        if ($doctor->photo_path) {
+            Storage::disk('public')->delete($doctor->photo_path);
+        }
+        $doctor->update(['photo_path' => $path]);
+    }
+}
