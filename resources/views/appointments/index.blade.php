@@ -3,7 +3,7 @@
 @section('content')
 @php $q = fn ($d) => route('appointments.index', array_filter(['date' => $d->toDateString(), 'doctor' => $doctorId])); @endphp
 <div class="page-head" data-animate>
-  <div><h1>Appointments</h1><p>{{ $date->isToday() ? 'Today, ' : '' }}{{ $date->format('l, F j, Y') }}</p></div>
+  <div><h1>Appointments</h1><p>{{ $upcoming ? 'Today and all upcoming appointments' : ($date->isToday() ? 'Today, ' : '').$date->format('l, F j, Y') }}</p></div>
   <div class="page-actions">
     <x-export-menu dataset="appointments" :params="['period' => 'this_month']" />
     <a href="{{ route('appointments.create') }}" class="btn btn-primary"><x-icon name="plus" :size="17" /> Book appointment</a>
@@ -23,13 +23,13 @@
       <a class="btn btn-secondary btn-sm btn-icon" href="{{ $q($date->copy()->subDay()) }}" aria-label="Previous day"><x-icon name="arrow-left" :size="16" /></a>
       <form method="GET" style="display:flex;gap:8px;align-items:center">
         @if ($doctorId)<input type="hidden" name="doctor" value="{{ $doctorId }}">@endif
-        <input class="input" style="height:36px;width:160px" type="date" name="date" value="{{ $date->toDateString() }}" data-autosubmit aria-label="Date">
+        <input class="input" style="height:36px;width:160px" type="date" name="date" value="{{ $upcoming ? '' : $date->toDateString() }}" data-autosubmit aria-label="Pick a date">
       </form>
       <a class="btn btn-secondary btn-sm btn-icon" href="{{ $q($date->copy()->addDay()) }}" aria-label="Next day"><x-icon name="arrow-right" :size="16" /></a>
-      @unless ($date->isToday())<a class="btn btn-ghost btn-sm" href="{{ route('appointments.index', array_filter(['doctor' => $doctorId])) }}">Today</a>@endunless
+      @unless ($upcoming)<a class="btn btn-ghost btn-sm" href="{{ route('appointments.index', array_filter(['doctor' => $doctorId])) }}">All upcoming</a>@endunless
     </div>
     <form method="GET" style="display:flex">
-      <input type="hidden" name="date" value="{{ $date->toDateString() }}">
+      @unless ($upcoming)<input type="hidden" name="date" value="{{ $date->toDateString() }}">@endunless
       <select class="select" name="doctor" style="height:36px;min-width:200px" data-autosubmit aria-label="Doctor">
         <option value="">All doctors</option>
         @foreach ($doctors as $d)<option value="{{ $d->id }}" @selected($doctorId === $d->id)>{{ $d->name }}</option>@endforeach
@@ -39,11 +39,11 @@
   @if ($appointments->count())
     <div class="table-wrap">
       <table class="table responsive">
-        <thead><tr><th>Time</th><th>Patient</th><th>Doctor</th><th>Type</th><th>Fee</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+        <thead><tr><th>{{ $upcoming ? 'Date and time' : 'Time' }}</th><th>Patient</th><th>Doctor</th><th>Type</th><th>Fee</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
         <tbody>
           @foreach ($appointments as $a)
             <tr>
-              <td data-label="Time" class="nowrap"><b>{{ $a->starts_at->format('g:i A') }}</b></td>
+              <td data-label="Time" class="nowrap">@if ($upcoming)<div class="faint" style="font-size:12px">{{ $a->starts_at->isToday() ? 'Today' : ($a->starts_at->isTomorrow() ? 'Tomorrow' : $a->starts_at->format('D, M j')) }}</div>@endif<b>{{ $a->starts_at->format('g:i A') }}</b></td>
               <td class="primary">
                 <div class="cell-user"><x-avatar :name="$a->name" />
                   <span style="min-width:0"><b>{{ $a->patient_id ? '' : '' }}{{ $a->name }}</b>

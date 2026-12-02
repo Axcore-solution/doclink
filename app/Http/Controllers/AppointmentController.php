@@ -21,9 +21,11 @@ class AppointmentController extends Controller
 {
     public function index(Request $request): View
     {
-        $date = $request->filled('date') ? Carbon::parse($request->query('date'))->startOfDay() : today();
+        $upcoming = ! $request->filled('date');
+        $date = $upcoming ? today() : Carbon::parse($request->query('date'))->startOfDay();
         $doctorId = (int) $request->query('doctor');
-        $query = Appointment::with(['doctor', 'patient'])->whereDate('starts_at', $date->toDateString())->orderBy('starts_at');
+        $query = Appointment::with(['doctor', 'patient'])->orderBy('starts_at');
+        $upcoming ? $query->where('starts_at', '>=', today())->limit(200) : $query->whereDate('starts_at', $date->toDateString());
         if ($doctorId) {
             $query->where('doctor_id', $doctorId);
         }
@@ -31,6 +33,7 @@ class AppointmentController extends Controller
 
         return view('appointments.index', [
             'date' => $date,
+            'upcoming' => $upcoming,
             'doctorId' => $doctorId,
             'doctors' => Doctor::where('active', true)->orderBy('name')->get(),
             'appointments' => $appointments,
