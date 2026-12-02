@@ -15,7 +15,7 @@ class Appointment extends Model
 
     protected $fillable = [
         'organization_id', 'doctor_id', 'patient_id', 'token', 'name', 'phone', 'phone_key', 'email', 'starts_at', 'ends_at', 'type', 'reason',
-        'source', 'status', 'fee_cents', 'paid', 'checked_in_at', 'reminded_at',
+        'source', 'locale', 'status', 'fee_cents', 'paid', 'checked_in_at', 'reminded_at',
     ];
 
     protected $casts = ['starts_at' => 'datetime', 'ends_at' => 'datetime', 'checked_in_at' => 'datetime', 'reminded_at' => 'datetime', 'paid' => 'boolean'];
@@ -67,6 +67,6 @@ class Appointment extends Model
 
     public function statusLabel(): string
     {
-        return ['booked' => 'Booked', 'checked_in' => 'Checked in', 'completed' => 'Completed', 'cancelled' => 'Cancelled', 'no_show' => 'No show'][$this->status] ?? ucfirst($this->status);
+        return \Illuminate\Support\Facades\Lang::has('common.status.'.$this->status) ? __('common.status.'.$this->status) : ucfirst($this->status);
     }
 }

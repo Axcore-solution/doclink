@@ -37,10 +37,16 @@ final class Period
     public function label(): string
     {
         if (! $this->from) {
-            return 'All time';
+            return __('common.period.all');
         }
 
-        return self::OPTIONS[$this->key].' ('.$this->from->format('M j, Y').' to '.$this->to->format('M j, Y').')';
+        return __('accounting.period_range', ['label' => __('common.period.'.$this->key), 'from' => Fmt::date($this->from), 'to' => Fmt::date($this->to)]);
+    }
+
+    /** Translated option labels keyed like OPTIONS (for tabs and selects). */
+    public static function optionLabels(): array
+    {
+        return collect(array_keys(self::OPTIONS))->mapWithKeys(fn ($k) => [$k => __('common.period.'.$k)])->all();
     }
 
     /** Applies the range to a query on the given date column. */

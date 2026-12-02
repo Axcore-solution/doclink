@@ -13,6 +13,27 @@ class Payment extends Model
     public const METHODS = ['cash' => 'Cash', 'card' => 'Card at counter', 'bank_transfer' => 'Bank transfer', 'online' => 'Online payment'];
     public const WAIVE_REASONS = ['referral' => 'Referral patient', 'doctor_invited' => 'Invited by the doctor (report review)', 'follow_up' => 'Free follow-up', 'other' => 'Other'];
 
+    /** Translated labels for the constants above (use these in views, exports and PDFs). */
+    public static function methodLabels(): array
+    {
+        return collect(array_keys(self::METHODS))->mapWithKeys(fn ($k) => [$k => __('common.method.'.$k)])->all();
+    }
+
+    public static function waiveLabels(): array
+    {
+        return collect(array_keys(self::WAIVE_REASONS))->mapWithKeys(fn ($k) => [$k => __('common.waive.'.$k)])->all();
+    }
+
+    public static function methodLabel(?string $k): string
+    {
+        return isset(self::METHODS[(string) $k]) ? __('common.method.'.$k) : (string) $k;
+    }
+
+    public static function waiveLabel(?string $k): string
+    {
+        return isset(self::WAIVE_REASONS[(string) $k]) ? __('common.waive.'.$k) : __('common.waive.other');
+    }
+
     protected $fillable = ['organization_id', 'appointment_id', 'patient_id', 'transaction_id', 'amount_cents', 'method', 'transaction_ref', 'bank_name', 'waived_reason', 'received_by'];
 
     public function patient(): BelongsTo

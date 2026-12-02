@@ -38,12 +38,12 @@ class AppServiceProvider extends ServiceProvider
             $url = url(route('password.reset', ['token' => $token, 'email' => $notifiable->getEmailForPasswordReset()], false));
 
             return (new MailMessage)
-                ->subject('Reset your Doclink password')
-                ->greeting('Hi '.$notifiable->name.',')
-                ->line('We received a request to reset the password for your Doclink account.')
-                ->action('Choose a new password', $url)
-                ->line('This link expires in 60 minutes. If you did not ask for a reset, you can ignore this email.')
-                ->salutation('The Doclink team, Axcore Solutions');
+                ->subject(__('mail.reset.subject'))
+                ->greeting(__('mail.hi', ['name' => $notifiable->name]))
+                ->line(__('mail.reset.line1'))
+                ->action(__('mail.reset.action'), $url)
+                ->line(__('mail.reset.line2'))
+                ->salutation(__('mail.reset.salutation'));
         });
     }
 }

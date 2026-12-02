@@ -1,0 +1,45 @@
+<?php
+
+return [
+    'art' => [
+        'title_a' => 'Gestisci la tua clinica,',
+        'title_b' => 'non le scartoffie.',
+        'lead' => 'Appuntamenti, cartelle cliniche, ricette e fatturazione in un unico posto, da smartphone o computer.',
+        'point1' => 'Pagina di prenotazione online per ogni medico',
+        'point2' => 'Cartelle cliniche e ricette con un tocco',
+        'point3' => 'PDF con carta intestata, fatture e contabilità chiara',
+        'built_by' => 'Doclink è sviluppato da',
+    ],
+    'privacy' => 'Privacy',
+    'password' => 'Password',
+    'show_password' => 'Mostra password',
+    'email_placeholder' => 'tu@tuaclinica.it',
+    'login' => [
+        'title' => 'Accedi',
+        'heading' => 'Bentornato',
+        'sub' => 'Accedi per gestire la tua clinica.',
+        'password_placeholder' => 'La tua password',
+        'remember' => 'Resta connesso',
+        'forgot' => 'Password dimenticata?',
+        'submit' => 'Accedi',
+        'new_to' => 'Nuovo su Doclink?',
+        'request_demo' => 'Richiedi una demo gratuita',
+    ],
+    'forgot' => [
+        'title' => 'Reimposta la password',
+        'heading' => 'Hai dimenticato la password?',
+        'sub' => 'Inserisci la tua email e ti invieremo un link per sceglierne una nuova.',
+        'sent_title' => 'Controlla la tua casella di posta.',
+        'sent_text' => 'Se esiste un account per questa email, ti abbiamo inviato un link di reimpostazione.',
+        'submit' => 'Invia il link',
+        'back' => 'Torna all\'accesso',
+    ],
+    'reset' => [
+        'title' => 'Scegli una nuova password',
+        'sub' => 'Usa almeno 8 caratteri. Una combinazione di lettere, numeri e simboli è più sicura.',
+        'new_password' => 'Nuova password',
+        'confirm' => 'Conferma la nuova password',
+        'submit' => 'Salva la nuova password',
+        'done' => 'Password aggiornata. Ora puoi accedere.',
+    ],
+];

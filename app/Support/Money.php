@@ -2,21 +2,17 @@
 
 namespace App\Support;
 
-use Axcore\CoreSaas\Support\Pdf;
-use Axcore\CoreSaas\Support\Tenant;
-
 final class Money
 {
-    public static function format(float $amount, ?string $currency = null): string
+    /** Clinic currency, formatted for the current language (PDF-safe symbols with $pdf). */
+    public static function format(float $amount, ?string $currency = null, ?string $locale = null, bool $pdf = false): string
     {
-        return Pdf::money($amount, $currency ?? (Tenant::current()?->currency ?: 'USD'));
+        return Fmt::money($amount, $currency, $locale, $pdf);
     }
 
     public static function symbol(?string $currency = null): string
     {
-        $currency = strtoupper($currency ?? (Tenant::current()?->currency ?: 'USD'));
-
-        return ['USD' => '$', 'EUR' => '€', 'GBP' => '£'][$currency] ?? $currency.' ';
+        return Fmt::symbol($currency);
     }
 
     /** Round "nice" axis maximum and step for charts. */
@@ -39,10 +35,12 @@ final class Money
     {
         $abs = abs($value);
 
+        $k = round($value / 1_000, 1);
+
         return match (true) {
-            $abs >= 1_000_000 => round($value / 1_000_000, 1).'M',
-            $abs >= 1_000 => round($value / 1_000, 1).'k',
-            default => (string) round($value),
+            $abs >= 1_000_000 => Fmt::number(round($value / 1_000_000, 1), 1).'M',
+            $abs >= 1_000 => Fmt::number($k, $k == floor($k) ? 0 : 1).'k',
+            default => Fmt::number(round($value)),
         };
     }
 }

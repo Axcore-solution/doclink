@@ -33,7 +33,7 @@ class DashboardController extends Controller
         $hour = (int) now()->format('G');
 
         return view('dashboard', [
-            'greeting' => $hour < 12 ? 'Good morning' : ($hour < 18 ? 'Good afternoon' : 'Good evening'),
+            'greeting' => $hour < 12 ? __('dashboard.greeting.morning') : ($hour < 18 ? __('dashboard.greeting.afternoon') : __('dashboard.greeting.evening')),
             'firstName' => explode(' ', trim(auth()->user()->name))[0],
             'isOwner' => $isOwner,
             'today' => $today,
@@ -43,7 +43,7 @@ class DashboardController extends Controller
             'upcoming' => Appointment::whereIn('status', ['booked'])->where('starts_at', '>', now()->endOfDay())->count(),
             'revThis' => $revThis, 'revDelta' => $pct($revThis, $revLast), 'netThis' => $revThis - $expThis, 'expThis' => $expThis,
             'chart' => [
-                'labels' => $months->map(fn ($m) => $m->format('M'))->all(),
+                'labels' => $months->map(fn ($m) => \App\Support\Fmt::month($m))->all(),
                 'revenue' => $months->map(fn ($m) => ($byMonth[$m->format('Y-m')] ?? 0) / 100)->all(),
                 'visits' => $months->map(fn ($m) => (int) ($visitsByMonth[$m->format('Y-m')] ?? 0))->all(),
             ],

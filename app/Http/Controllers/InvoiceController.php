@@ -24,9 +24,9 @@ class InvoiceController extends Controller
             'issued_on' => $transaction->occurred_on->toDateString(),
             'billed_to' => $payment->patient->name,
             'billed_to_lines' => [$payment->patient->code(), $payment->patient->phone, $payment->patient->email],
-            'lines' => [['description' => 'Consultation with '.($payment->appointment?->doctor?->name ?? 'doctor'), 'amount' => $transaction->amount()]],
-            'status' => 'Paid',
-            'notes' => $payment->transaction_ref ? 'Paid by '.(Payment::METHODS[$payment->method] ?? $payment->method).', reference '.$payment->transaction_ref.($payment->bank_name ? ' ('.$payment->bank_name.')' : '').'.' : null,
+            'lines' => [['description' => __('accounting.invoice.consultation_with', ['name' => $payment->appointment?->doctor?->name ?? __('accounting.invoice.doctor_fallback')]), 'amount' => $transaction->amount()]],
+            'status' => __('accounting.invoice.paid'),
+            'notes' => $payment->transaction_ref ? __('accounting.invoice.paid_by', ['method' => Payment::methodLabel($payment->method), 'ref' => $payment->transaction_ref]).($payment->bank_name ? ' ('.$payment->bank_name.')' : '') : null,
         ]);
 
         return Pdf::respond($pdf, strtolower($number).'.pdf', download: $request->boolean('download'), pageNumbers: false);

@@ -22,7 +22,7 @@ class LoginController extends Controller
         ]);
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
-            return back()->withErrors(['email' => 'Those credentials do not match our records.'])->onlyInput('email');
+            return back()->withErrors(['email' => __('auth.failed')])->onlyInput('email');
         }
 
         $request->session()->regenerate();

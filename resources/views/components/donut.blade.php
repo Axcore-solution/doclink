@@ -10,7 +10,7 @@
       @if ($seg['value'] > 0)
         <circle class="seg" style="--i:{{ $i }}" cx="75" cy="75" r="{{ $r }}" stroke="{{ $seg['color'] }}"
           stroke-dasharray="{{ round(max(0, $len - 2), 2) }} {{ round($c, 2) }}" stroke-dashoffset="{{ round(-$offset, 2) }}"
-          data-tip="{{ $seg['label'] }}: {{ $seg['value'] }}" data-tip-sub="{{ round($seg['value'] / $total * 100) }}% of members" />
+          data-tip="{{ $seg['label'] }}: {{ $seg['value'] }}" data-tip-sub="{{ \App\Support\Fmt::number(round($seg['value'] / $total * 100)) }}% {{ __('components.of_total') }}" />
       @endif
       @php $offset += $len; @endphp
     @endforeach

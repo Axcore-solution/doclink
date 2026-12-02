@@ -2,14 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Fmt;
 use Axcore\CoreSaas\Pdf\CardBuilder;
 use Axcore\CoreSaas\Support\Color;
+use Axcore\CoreSaas\Support\Currencies;
+use Axcore\CoreSaas\Support\Locales;
 use Axcore\CoreSaas\Support\Tenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class OrganizationSettingsController extends Controller
@@ -23,10 +27,14 @@ class OrganizationSettingsController extends Controller
         $sample = [
             'holder_name' => 'Alex Morgan',
             'code' => mb_strtoupper(mb_substr(preg_replace('/[^\pL]/u', '', $org->name) ?: 'GY', 0, 2)).'-0042',
-            'subtitle' => 'Patient card',
-            'valid_label' => 'Patient since',
-            'valid_value' => now()->format('M Y'),
-            'since' => now()->format('M j, Y'),
+            'subtitle' => __('settings.sample.subtitle'),
+            'card_title' => __('settings.sample.card_title'),
+            'id_label' => __('settings.sample.id_label'),
+            'holder_label' => __('settings.sample.holder_label'),
+            'since_label' => __('settings.sample.since_label'),
+            'valid_label' => __('settings.sample.valid_label'),
+            'valid_value' => Fmt::monthYear(now()),
+            'since' => Fmt::date(now()),
             'qr_url' => url('/'),
         ];
 
@@ -43,6 +51,8 @@ class OrganizationSettingsController extends Controller
             'address' => ['nullable', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:40'],
             'brand_color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'locale' => ['required', Rule::in(Locales::codes())],
+            'currency' => ['required', Rule::in(Currencies::codes())],
             'logo' => ['nullable', 'file', 'image', 'mimes:png,jpg,jpeg,webp', 'max:4096', 'dimensions:min_width=40,min_height=40,max_width=6000,max_height=6000'],
             'remove_logo' => ['nullable', 'boolean'],
         ]);
@@ -52,6 +62,8 @@ class OrganizationSettingsController extends Controller
             'billing_email' => $data['billing_email'] ?? null,
             'address' => $data['address'] ?? null,
             'phone' => $data['phone'] ?? null,
+            'locale' => $data['locale'],
+            'currency' => $data['currency'],
             'brand_color' => isset($data['brand_color']) ? Color::normalize($data['brand_color'], $org->brandColor()) : $org->brand_color,
         ];
 
@@ -61,7 +73,7 @@ class OrganizationSettingsController extends Controller
                 $this->deleteOldLogo($org->logoDiskPath());
                 $update['logo_path'] = $path;
             } else {
-                return back()->withInput()->with('error', 'That image could not be read. Please upload a PNG or JPG logo.');
+                return back()->withInput()->with('error', __('settings.flash.logo_unreadable'));
             }
         } elseif ($request->boolean('remove_logo')) {
             $this->deleteOldLogo($org->logoDiskPath());
@@ -70,7 +82,8 @@ class OrganizationSettingsController extends Controller
 
         $org->update($update);
 
-        return redirect()->route('settings.edit')->with('status', 'Clinic profile saved')->with('status_detail', 'Cards, invoices and reports now use these details.');
+        return redirect()->route('settings.edit')->with('status', __('settings.flash.saved'))->with('status_detail', __('settings.flash.saved_detail'))
+            ->withCookie(cookie('lang', $data['locale'], 60 * 24 * 365));
     }
 
     /**

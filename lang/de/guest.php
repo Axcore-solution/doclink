@@ -1,0 +1,45 @@
+<?php
+
+return [
+    'art' => [
+        'title_a' => 'Führen Sie Ihre Praxis,',
+        'title_b' => 'nicht den Papierkram.',
+        'lead' => 'Termine, Patientenakten, Rezepte und Abrechnung an einem Ort – am Smartphone oder am Computer.',
+        'point1' => 'Online-Buchungsseite für jede Ärztin und jeden Arzt',
+        'point2' => 'Patientenakten und Rezepte mit einem Fingertipp',
+        'point3' => 'PDFs mit Briefkopf, Rechnungen und übersichtliche Buchhaltung',
+        'built_by' => 'Doclink wird entwickelt von',
+    ],
+    'privacy' => 'Datenschutz',
+    'password' => 'Passwort',
+    'show_password' => 'Passwort anzeigen',
+    'email_placeholder' => 'sie@ihrepraxis.de',
+    'login' => [
+        'title' => 'Anmelden',
+        'heading' => 'Willkommen zurück',
+        'sub' => 'Melden Sie sich an, um Ihre Praxis zu verwalten.',
+        'password_placeholder' => 'Ihr Passwort',
+        'remember' => 'Angemeldet bleiben',
+        'forgot' => 'Passwort vergessen?',
+        'submit' => 'Anmelden',
+        'new_to' => 'Neu bei Doclink?',
+        'request_demo' => 'Kostenlose Demo anfordern',
+    ],
+    'forgot' => [
+        'title' => 'Passwort zurücksetzen',
+        'heading' => 'Passwort vergessen?',
+        'sub' => 'Geben Sie Ihre E-Mail-Adresse ein, und wir senden Ihnen einen Link zum Festlegen eines neuen Passworts.',
+        'sent_title' => 'Prüfen Sie Ihren Posteingang.',
+        'sent_text' => 'Falls ein Konto mit dieser E-Mail-Adresse existiert, ist ein Link zum Zurücksetzen unterwegs.',
+        'submit' => 'Link senden',
+        'back' => 'Zurück zur Anmeldung',
+    ],
+    'reset' => [
+        'title' => 'Neues Passwort festlegen',
+        'sub' => 'Verwenden Sie mindestens 8 Zeichen. Eine Mischung aus Buchstaben, Zahlen und Sonderzeichen ist am sichersten.',
+        'new_password' => 'Neues Passwort',
+        'confirm' => 'Neues Passwort bestätigen',
+        'submit' => 'Neues Passwort speichern',
+        'done' => 'Passwort aktualisiert. Sie können sich jetzt anmelden.',
+    ],
+];

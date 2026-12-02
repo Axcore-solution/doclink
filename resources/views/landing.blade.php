@@ -1,23 +1,46 @@
+@php
+  use Axcore\CoreSaas\Support\Currencies;
+  use Axcore\CoreSaas\Support\Locales;
+  $loc = Locales::current();
+  $cur = Currencies::normalize(request()->attributes->get('display_currency'));
+  $price = Currencies::price($cur);
+  $home = url('/');
+  $mockDay = \Illuminate\Support\Carbon::create(2026, 6, 15);
+  $mockWhen = \App\Support\Fmt::weekday($mockDay->copy()->addDay()).' '.\App\Support\Fmt::time('2026-06-16 10:20:00');
+  $usd = Currencies::PRICES['USD'];
+  $ldFaq = [];
+  foreach ([1, 3, 4, 6] as $n) {
+    $ldFaq[] = ['@type' => 'Question', 'name' => __('landing.faq.q'.$n), 'acceptedAnswer' => ['@type' => 'Answer', 'text' => __('landing.faq.a'.$n)]];
+  }
+  $ldApp = ['@context' => 'https://schema.org', '@type' => 'SoftwareApplication', 'name' => 'Doclink', 'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Web', 'url' => 'https://doclink.axcore.org/', 'inLanguage' => Locales::htmlLang(), 'description' => __('landing.meta.ld_description'), 'publisher' => ['@type' => 'Organization', 'name' => 'Axcore Solutions', 'url' => 'https://axcore.org'], 'offers' => [['@type' => 'Offer', 'name' => __('landing.pricing.monthly'), 'price' => (string) $usd[0], 'priceCurrency' => 'USD'], ['@type' => 'Offer', 'name' => __('landing.pricing.yearly'), 'price' => (string) $usd[1], 'priceCurrency' => 'USD']]];
+  $ldFaqDoc = ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'inLanguage' => Locales::htmlLang(), 'mainEntity' => $ldFaq];
+  $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP;
+@endphp
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ Locales::htmlLang() }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Doclink: Clinic Management Software with Online Booking | Axcore Solutions</title>
-<meta name="description" content="Doclink gives every doctor an online booking page and runs your clinic: appointments, patient files, prescriptions on letterhead, billing and accounts. From $29/month. Request a free demo.">
+<title>{{ __('landing.meta.title') }}</title>
+<meta name="description" content="{{ __('landing.meta.description', ['price' => $price['monthly']]) }}">
 <link rel="canonical" href="https://doclink.axcore.org/">
+@foreach (Locales::ALL as $code => $row)
+<link rel="alternate" hreflang="{{ $row[2] }}" href="https://doclink.axcore.org/?lang={{ $code }}">
+@endforeach
+<link rel="alternate" hreflang="x-default" href="https://doclink.axcore.org/">
 <meta name="theme-color" content="#08161f">
 <link rel="icon" href="/assets/brand/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Doclink">
-<meta property="og:title" content="Doclink: Clinic Management Software with Online Booking">
-<meta property="og:description" content="An online booking page for every doctor, patient files, prescriptions on letterhead and billing, in one app.">
+<meta property="og:locale" content="{{ $loc }}">
+<meta property="og:title" content="{{ __('landing.meta.og_title') }}">
+<meta property="og:description" content="{{ __('landing.meta.og_description') }}">
 <meta property="og:url" content="https://doclink.axcore.org/">
 <meta property="og:image" content="https://doclink.axcore.org/assets/brand/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Doclink: Clinic Management Software with Online Booking">
-<meta name="twitter:description" content="An online booking page for every doctor, patient files, prescriptions on letterhead and billing, in one app.">
+<meta name="twitter:title" content="{{ __('landing.meta.og_title') }}">
+<meta name="twitter:description" content="{{ __('landing.meta.og_description') }}">
 <meta name="twitter:image" content="https://doclink.axcore.org/assets/brand/og-image.png">
 <link rel="preload" href="/assets/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -60,8 +83,35 @@ p{margin:0}a{color:inherit;text-decoration:none}img{display:block;max-width:100%
 .mnav a{padding:13px 12px;border-radius:10px;color:rgba(255,255,255,.85);font-weight:500}
 .mnav a:hover{background:rgba(255,255,255,.07)}
 @keyframes down{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
-@media (min-width:900px){.nav{display:flex}.burger,.mnav{display:none!important}}
-@media (max-width:560px){.hdr-cta .btn-g{display:none}}
+@media (min-width:1180px){.nav{display:flex}.burger,.mnav{display:none!important}}
+@media (max-width:1179px){.hdr-cta .btn-g{display:none}}
+@media (max-width:640px){.sws{display:none}}
+@media (max-width:440px){.hdr-cta .btn-p{display:none}}
+/* language + currency switchers */
+.sws{display:flex;gap:6px;align-items:center}
+.sw{position:relative}
+.sw summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.85);font-size:13px;font-weight:600;white-space:nowrap;display:inline-flex;justify-content:flex-start}
+.sw summary:after{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);margin-left:2px;padding:0;font-size:0}
+.sw[open] summary:after{transform:rotate(-135deg)}
+.sw summary:hover{background:rgba(255,255,255,.08);color:#fff}
+.swm{position:absolute;right:0;top:calc(100% + 8px);min-width:170px;padding:6px;border-radius:14px;background:var(--navy-2);border:1px solid rgba(255,255,255,.12);box-shadow:0 20px 40px -16px rgba(0,0,0,.6);display:grid;gap:2px;z-index:70}
+.swm a{padding:9px 12px;border-radius:9px;font-size:13.5px;font-weight:500;color:rgba(255,255,255,.8)}
+.swm a:hover{background:rgba(255,255,255,.08);color:#fff}
+.swm a.cur,.mrow a.cur{color:#4fe6d0;font-weight:700}
+.mnav .mdemo{background:var(--teal);color:#fff;text-align:center;font-weight:600;margin-bottom:6px}
+.mnav .mdemo:hover{background:var(--teal-d)}
+.mrow{padding:10px 12px 4px;border-top:1px solid rgba(255,255,255,.08);margin-top:6px}
+.mrow>span{display:block;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:6px}
+.mrow>div{display:flex;flex-wrap:wrap;gap:6px}
+.mrow a{padding:8px 12px;border:1px solid rgba(255,255,255,.16);border-radius:10px;font-size:13.5px}
+/* long translations must wrap, never overflow */
+body{overflow-wrap:break-word;hyphens:auto}
+.hdr-cta,.wrap>*,.fc,.step,.pc,.vs>div,.form,.toast{min-width:0}
+.hero h1,h2,h3,.amt{overflow-wrap:anywhere}
+.amt{font-size:clamp(32px,9vw,44px)}
+.hero-btns .btn{white-space:normal;height:auto;min-height:54px;padding-top:10px;padding-bottom:10px;text-align:center}
+.copy>span{min-width:0}
+@media (max-width:640px){.copy{flex-direction:column}}
 /* hero */
 .hero{position:relative;overflow:hidden;color:#fff;background:radial-gradient(70% 60% at 10% 0%,rgba(15,143,128,.5),transparent 60%),radial-gradient(60% 50% at 100% 20%,rgba(30,143,220,.32),transparent 60%),var(--navy);padding:60px 0 84px}
 .hero:before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='2' cy='2' r='1' fill='%23fff' fill-opacity='.06'/%3E%3C/svg%3E");mask-image:linear-gradient(180deg,#000,transparent 85%);-webkit-mask-image:linear-gradient(180deg,#000,transparent 85%)}
@@ -179,15 +229,29 @@ footer a:hover{color:#fff}footer li{margin-bottom:8px;list-style:none}footer ul{
 <body>
 <header class="hdr" id="hdr">
   <div class="wrap hdr-in">
-    <a href="/" aria-label="Doclink home"><img class="logo" src="/assets/brand/doclink-logo-white.png" alt="Doclink" width="126" height="42"></a>
-    <nav class="nav" aria-label="Main"><a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav>
+    <a href="/" aria-label="{{ __('landing.nav.home') }}"><img class="logo" src="/assets/brand/doclink-logo-white.png" alt="Doclink" width="126" height="42"></a>
+    <nav class="nav" aria-label="{{ __('landing.nav.main') }}"><a href="#features">{{ __('landing.nav.features') }}</a><a href="#how">{{ __('landing.nav.how') }}</a><a href="#pricing">{{ __('landing.nav.pricing') }}</a><a href="#faq">{{ __('landing.nav.faq') }}</a></nav>
     <div class="hdr-cta">
-      <a href="/login" class="btn btn-g">Log in</a>
-      <a href="#demo" class="btn btn-p">Request a Demo</a>
-      <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <div class="sws">
+        <details class="sw">
+          <summary aria-label="{{ __('landing.nav.language') }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>{{ Locales::ALL[$loc][1] }}</summary>
+          <div class="swm">@foreach (Locales::ALL as $code => $row)<a href="{{ route('locale.set', $code) }}" hreflang="{{ $row[2] }}" lang="{{ $row[2] }}" @if ($code === $loc) class="cur" aria-current="true" @endif>{{ $row[0] }}</a>@endforeach</div>
+        </details>
+        <details class="sw">
+          <summary aria-label="{{ __('landing.nav.currency') }}">{{ $cur }} {{ Currencies::symbol($cur) }}</summary>
+          <div class="swm">@foreach (Currencies::codes() as $code)<a href="{{ route('currency.set', $code) }}" @if ($code === $cur) class="cur" aria-current="true" @endif>{{ $code }} {{ Currencies::symbol($code) }}</a>@endforeach</div>
+        </details>
+      </div>
+      <a href="/login" class="btn btn-g">{{ __('landing.nav.login') }}</a>
+      <a href="#demo" class="btn btn-p">{{ __('landing.nav.demo') }}</a>
+      <button class="burger" id="burger" type="button" aria-label="{{ __('landing.nav.open_menu') }}" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </div>
-  <div class="mnav" id="mnav"><a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="/login">Log in</a></div>
+  <div class="mnav" id="mnav">
+    <a href="#demo" class="mdemo">{{ __('landing.nav.demo') }}</a><a href="#features">{{ __('landing.nav.features') }}</a><a href="#how">{{ __('landing.nav.how') }}</a><a href="#pricing">{{ __('landing.nav.pricing') }}</a><a href="#faq">{{ __('landing.nav.faq') }}</a><a href="/login">{{ __('landing.nav.login') }}</a>
+    <div class="mrow"><span>{{ __('landing.nav.language') }}</span><div>@foreach (Locales::ALL as $code => $row)<a href="{{ route('locale.set', $code) }}" hreflang="{{ $row[2] }}" lang="{{ $row[2] }}" @if ($code === $loc) class="cur" aria-current="true" @endif>{{ $row[0] }}</a>@endforeach</div></div>
+    <div class="mrow"><span>{{ __('landing.nav.currency') }}</span><div>@foreach (Currencies::codes() as $code)<a href="{{ route('currency.set', $code) }}" @if ($code === $cur) class="cur" aria-current="true" @endif>{{ $code }} {{ Currencies::symbol($code) }}</a>@endforeach</div></div>
+  </div>
 </header>
 
 <main>
@@ -195,24 +259,24 @@ footer a:hover{color:#fff}footer li{margin-bottom:8px;list-style:none}footer ul{
   <span class="orb a"></span><span class="orb b"></span>
   <div class="wrap hero-grid">
     <div>
-      <span class="pill"><i></i> Clinic management by Axcore Solutions</span>
-      <h1>An online booking page for every doctor, and <span>your whole clinic in one app.</span></h1>
-      <p class="lead">Doclink gives each doctor a public page with their photo, timings and a live booking calendar. Behind it, your team handles check-in, payments, patient files, prescriptions on letterhead and accounts. For dentists and every other specialty.</p>
-      <div class="hero-btns"><a href="#demo" class="btn btn-p btn-lg">Request a Demo</a><a href="#pricing" class="btn btn-g btn-lg">See pricing</a></div>
-      <div class="hero-note"><span aria-hidden="true">&#9432;</span><span>Free demo, no credit card. We walk you through Doclink live or give you a demo login. From $29/month.</span></div>
-      <div class="ticks"><span>Works on phone and desktop</span><span>Your own fees and timings</span><span>Each clinic's data kept separate</span></div>
+      <span class="pill"><i></i> {{ __('landing.hero.pill') }}</span>
+      <h1>{{ __('landing.hero.h1_a') }}<span>{{ __('landing.hero.h1_b') }}</span></h1>
+      <p class="lead">{{ __('landing.hero.lead') }}</p>
+      <div class="hero-btns"><a href="#demo" class="btn btn-p btn-lg">{{ __('landing.hero.btn_demo') }}</a><a href="#pricing" class="btn btn-g btn-lg">{{ __('landing.hero.btn_pricing') }}</a></div>
+      <div class="hero-note"><span aria-hidden="true">&#9432;</span><span>{{ __('landing.hero.note', ['price' => $price['monthly']]) }}</span></div>
+      <div class="ticks"><span>{{ __('landing.hero.tick1') }}</span><span>{{ __('landing.hero.tick2') }}</span><span>{{ __('landing.hero.tick3') }}</span></div>
     </div>
     <div class="stage" aria-hidden="true">
       <div class="phone"><div class="scr">
         <div class="scr-top"><i></i><i></i><i></i><b>doclink.axcore.org/d/dr-sara-rossi</b></div>
-        <div class="dr"><span class="ph">S</span><div><b>Dr. Sara Rossi</b><small>Dentist, MSc Orthodontics</small><small>English, Italian</small></div></div>
-        <div class="chips"><span>Clinic visit</span><span>Online</span><span>20 min slots</span></div>
-        <div class="days"><div>Mon<b>14</b></div><div class="on">Tue<b>15</b></div><div>Wed<b>16</b></div><div>Thu<b>17</b></div></div>
-        <div class="slots"><div>9:00 AM</div><div class="off">9:20 AM</div><div>9:40 AM</div><div>10:00 AM</div><div class="pick">10:20 AM</div><div class="off">10:40 AM</div></div>
-        <div class="book">Confirm appointment</div>
+        <div class="dr"><span class="ph">S</span><div><b>Dr. Sara Rossi</b><small>{{ __('landing.mock.role') }}</small><small>{{ __('landing.mock.langs') }}</small></div></div>
+        <div class="chips"><span>{{ __('landing.mock.chip_clinic') }}</span><span>{{ __('landing.mock.chip_online') }}</span><span>{{ __('landing.mock.chip_slots') }}</span></div>
+        <div class="days"><div>{{ \App\Support\Fmt::weekday($mockDay) }}<b>15</b></div><div class="on">{{ \App\Support\Fmt::weekday($mockDay->copy()->addDay()) }}<b>16</b></div><div>{{ \App\Support\Fmt::weekday($mockDay->copy()->addDays(2)) }}<b>17</b></div><div>{{ \App\Support\Fmt::weekday($mockDay->copy()->addDays(3)) }}<b>18</b></div></div>
+        <div class="slots"><div>{{ \App\Support\Fmt::time('2026-06-16 09:00') }}</div><div class="off">{{ \App\Support\Fmt::time('2026-06-16 09:20') }}</div><div>{{ \App\Support\Fmt::time('2026-06-16 09:40') }}</div><div>{{ \App\Support\Fmt::time('2026-06-16 10:00') }}</div><div class="pick">{{ \App\Support\Fmt::time('2026-06-16 10:20') }}</div><div class="off">{{ \App\Support\Fmt::time('2026-06-16 10:40') }}</div></div>
+        <div class="book">{{ __('landing.mock.book') }}</div>
       </div></div>
-      <div class="toast t1"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><div><b>Added to Google Calendar</b><small>Tue 10:20 AM, Dr. Rossi</small></div></div>
-      <div class="toast t2"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span><div><b>Doctor notified</b><small>Email and portal</small></div></div>
+      <div class="toast t1"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><div><b>{{ __('landing.mock.toast1_title') }}</b><small>{{ __('landing.mock.toast1_sub', ['when' => $mockWhen]) }}</small></div></div>
+      <div class="toast t2"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span><div><b>{{ __('landing.mock.toast2_title') }}</b><small>{{ __('landing.mock.toast2_sub') }}</small></div></div>
     </div>
   </div>
 </section>
@@ -220,66 +284,63 @@ footer a:hover{color:#fff}footer li{margin-bottom:8px;list-style:none}footer ul{
 <section class="problem">
   <div class="wrap split">
     <div class="rv">
-      <span class="eyebrow">Why clinics switch</span>
-      <h2 style="margin-top:12px">Phone calls, paper files and lost prescriptions cost you patients.</h2>
-      <p>Most clinics book by phone, keep notes on paper and write prescriptions by hand. A double booking, a missing report or a patient who cannot reach you after hours quietly sends them elsewhere. Doclink lets patients book themselves, keeps every visit in one file and puts the money in and out in plain view.</p>
+      <span class="eyebrow">{{ __('landing.problem.eyebrow') }}</span>
+      <h2 style="margin-top:12px">{{ __('landing.problem.title') }}</h2>
+      <p>{{ __('landing.problem.text') }}</p>
     </div>
     <div class="vs rv">
-      <div class="bad"><h4>Without Doclink</h4><ul><li>Bookings by phone, no reminders</li><li>Notes and reports scattered on paper</li><li>Handwritten prescriptions</li><li>Unclear who paid and how</li></ul></div>
-      <div class="good"><h4>With Doclink</h4><ul><li>Patients book online, 24 hours a day</li><li>One file per patient, with every visit</li><li>Prescription PDF on your letterhead</li><li>Every payment and expense recorded</li></ul></div>
+      <div class="bad"><h4>{{ __('landing.problem.without') }}</h4><ul><li>{{ __('landing.problem.b1') }}</li><li>{{ __('landing.problem.b2') }}</li><li>{{ __('landing.problem.b3') }}</li><li>{{ __('landing.problem.b4') }}</li></ul></div>
+      <div class="good"><h4>{{ __('landing.problem.with') }}</h4><ul><li>{{ __('landing.problem.g1') }}</li><li>{{ __('landing.problem.g2') }}</li><li>{{ __('landing.problem.g3') }}</li><li>{{ __('landing.problem.g4') }}</li></ul></div>
     </div>
   </div>
 </section>
 
 <section class="feats" id="features">
   <div class="wrap">
-    <div class="sh rv"><span class="eyebrow">Features</span><h2>Everything from the first click to the final invoice.</h2><p>Built around how a real clinic day runs: book, arrive, pay, consult, prescribe, follow up.</p></div>
+    <div class="sh rv"><span class="eyebrow">{{ __('landing.features.eyebrow') }}</span><h2>{{ __('landing.features.title') }}</h2><p>{{ __('landing.features.sub') }}</p></div>
     <div class="fgrid">
-      <article class="fc rv"><div class="fi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg></div><h3>A public page for every doctor</h3><p>Photo, speciality, qualifications, timings and a live booking calendar on a link you can share. Patients pick a free slot and book in under a minute.</p></article>
-      <article class="fc rv"><div class="fi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div><h3>Calendars and instant notices</h3><p>Each booking emails the doctor and appears in the portal. Doctors can subscribe their calendar in Google or Outlook, and patients get an Apple, Google or Outlook calendar file.</p></article>
-      <article class="fc rv"><div class="fi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></svg></div><h3>Check-in and payment at the counter</h3><p>One click next to the patient's name. Take cash or card, or record the bank name and transaction ID for transfers and online consultations. Enter 0 for referrals or patients the doctor invited back.</p></article>
-      <article class="fc rv"><div class="fi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3M12 7v3a2 2 0 0 1-2 2H7"/></svg></div><h3>Patient file and QR card</h3><p>The file is created at first check-in and keyed to the patient's phone number, so every later visit, online or in person, lands in the same history. A branded patient card with a QR code is ready to print.</p></article>
-      <article class="fc rv"><div class="fi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 13h4M10 17h4"/></svg></div><h3>Consultation and prescriptions</h3><p>The doctor records the diagnosis, uploads lab reports to the file and writes the prescription on one screen. A letterhead PDF is generated, emailed to the patient, and ready to download or print.</p></article>
-      <article class="fc rv"><div class="fi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16M18 17V9M13 17V5M8 17v-3"/></svg></div><h3>Accounts, reports and exports</h3><p>Every fee and expense in one ledger, with profit and loss by month. Export patients, appointments, payments and reports as CSV, PDF or a print page. Made for any specialty, from dentists to general practice.</p></article>
+      <article class="fc rv"><div class="fi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg></div><h3>{{ __('landing.features.f1_t') }}</h3><p>{{ __('landing.features.f1_p') }}</p></article>
+      <article class="fc rv"><div class="fi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div><h3>{{ __('landing.features.f2_t') }}</h3><p>{{ __('landing.features.f2_p') }}</p></article>
+      <article class="fc rv"><div class="fi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></svg></div><h3>{{ __('landing.features.f3_t') }}</h3><p>{{ __('landing.features.f3_p') }}</p></article>
+      <article class="fc rv"><div class="fi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3M12 7v3a2 2 0 0 1-2 2H7"/></svg></div><h3>{{ __('landing.features.f4_t') }}</h3><p>{{ __('landing.features.f4_p') }}</p></article>
+      <article class="fc rv"><div class="fi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 13h4M10 17h4"/></svg></div><h3>{{ __('landing.features.f5_t') }}</h3><p>{{ __('landing.features.f5_p') }}</p></article>
+      <article class="fc rv"><div class="fi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16M18 17V9M13 17V5M8 17v-3"/></svg></div><h3>{{ __('landing.features.f6_t') }}</h3><p>{{ __('landing.features.f6_p') }}</p></article>
     </div>
   </div>
 </section>
 
 <section id="how">
   <div class="wrap">
-    <div class="sh rv"><span class="eyebrow">How it works</span><h2>From demo to your first online booking.</h2></div>
+    <div class="sh rv"><span class="eyebrow">{{ __('landing.how.eyebrow') }}</span><h2>{{ __('landing.how.title') }}</h2></div>
     <div class="steps">
-      <div class="step rv"><h3>Request a demo</h3><p>Tell us about your clinic. We show you Doclink live or give you a demo login.</p></div>
-      <div class="step rv"><h3>Set up your clinic</h3><p>Add your logo, your doctors, their timings and fees. Each doctor's public page goes live.</p></div>
-      <div class="step rv"><h3>Patients book online</h3><p>Share the link. Bookings reach the doctor by email, in the portal and in their calendar.</p></div>
-      <div class="step rv"><h3>Run the day</h3><p>Check in and take payment, consult, prescribe, and see your accounts at any time.</p></div>
+      @foreach ([1, 2, 3, 4] as $n)
+      <div class="step rv"><h3>{{ __('landing.how.s'.$n.'_t') }}</h3><p>{{ __('landing.how.s'.$n.'_p') }}</p></div>
+      @endforeach
     </div>
   </div>
 </section>
 
 <section class="price-wrap" id="pricing">
   <div class="wrap">
-    <div class="sh rv"><span class="eyebrow">Pricing</span><h2>One flat plan. Everything included.</h2><p>No tiers, no per-doctor surprises. Choose monthly or yearly.</p></div>
+    <div class="sh rv"><span class="eyebrow">{{ __('landing.pricing.eyebrow') }}</span><h2>{{ __('landing.pricing.title') }}</h2><p>{{ __('landing.pricing.sub') }}</p></div>
     <div class="pgrid">
-      <div class="pc rv"><h3>Monthly</h3><div class="amt">$29<small> / month</small></div><p>Pay month to month, cancel any time.</p>
-        <ul><li>Public booking page for every doctor</li><li>Patient files, cards and prescriptions</li><li>Check-in, payments and accounts</li><li>CSV, PDF and print exports</li></ul><a href="#demo" class="btn btn-o btn-block" style="width:100%">Request a Demo</a></div>
-      <div class="pc best rv"><span class="rib">Best value</span><h3>Yearly</h3><div class="amt">$299<small> / year</small></div><p>Same everything, billed once a year. Two months free.</p>
-        <ul><li>Public booking page for every doctor</li><li>Patient files, cards and prescriptions</li><li>Check-in, payments and accounts</li><li>CSV, PDF and print exports</li></ul><a href="#demo" class="btn btn-p" style="width:100%">Request a Demo</a></div>
+      <div class="pc rv"><h3>{{ __('landing.pricing.monthly') }}</h3><div class="amt">{{ $price['monthly'] }}<small>{{ __('landing.pricing.per_month') }}</small></div><p>{{ __('landing.pricing.monthly_desc') }}</p>
+        <ul><li>{{ __('landing.pricing.i1') }}</li><li>{{ __('landing.pricing.i2') }}</li><li>{{ __('landing.pricing.i3') }}</li><li>{{ __('landing.pricing.i4') }}</li></ul><a href="#demo" class="btn btn-o btn-block" style="width:100%">{{ __('landing.hero.btn_demo') }}</a></div>
+      <div class="pc best rv"><span class="rib">{{ __('landing.pricing.best') }}</span><h3>{{ __('landing.pricing.yearly') }}</h3><div class="amt">{{ $price['yearly'] }}<small>{{ __('landing.pricing.per_year') }}</small></div><p>{{ __('landing.pricing.yearly_desc') }}</p>
+        <ul><li>{{ __('landing.pricing.i1') }}</li><li>{{ __('landing.pricing.i2') }}</li><li>{{ __('landing.pricing.i3') }}</li><li>{{ __('landing.pricing.i4') }}</li></ul><a href="#demo" class="btn btn-p" style="width:100%">{{ __('landing.hero.btn_demo') }}</a></div>
     </div>
-    <p class="pnote"><strong>There is no self-serve free trial.</strong> Request a demo and we will walk you through Doclink live or set you up with a demo login, so you can see it with your own doctors and fees before you decide.</p>
+    <p class="pnote">{{ __('landing.pricing.billing_note') }}</p>
+    <p class="pnote" style="margin-top:12px"><strong>{{ __('landing.pricing.no_trial') }}</strong>{{ __('landing.pricing.no_trial_text') }}</p>
   </div>
 </section>
 
 <section id="faq">
   <div class="wrap">
-    <div class="sh rv"><span class="eyebrow">FAQ</span><h2>Straight answers.</h2></div>
+    <div class="sh rv"><span class="eyebrow">{{ __('landing.faq.eyebrow') }}</span><h2>{{ __('landing.faq.title') }}</h2></div>
     <div class="faq rv">
-      <details><summary>Can any kind of doctor use Doclink?</summary><p>Yes. Dentists, general practitioners, dermatologists, pediatricians and other specialists all use the same flow. Each doctor sets their own speciality, timings, session length and fees.</p></details>
-      <details><summary>How does a patient find the booking page?</summary><p>Every doctor gets a public link. You can share it on your website, social profiles, WhatsApp or business card. Patients choose a day, pick a free time and confirm with their name and phone number.</p></details>
-      <details><summary>Does it sync with Google Calendar or Outlook?</summary><p>Doctors can subscribe to a personal calendar link in Google Calendar or Outlook. Patients receive a calendar file and add-to-calendar links in their confirmation. This is a link-based sync, not a two-way connection.</p></details>
-      <details><summary>What if a patient changes their phone number?</summary><p>The patient file is tied to the phone number. A returning patient with the same number is added to the same history automatically. A new number starts a new file.</p></details>
-      <details><summary>Is patient data secure?</summary><p>Doclink runs over HTTPS with separate access for each clinic. Patient documents are stored privately and are only available to signed-in staff of that clinic. We do not claim any medical or regulatory certification.</p></details>
-      <details><summary>Is there a free trial?</summary><p>Not a self-serve one. Request a free demo and we will walk you through it live or give you a demo login to try yourself.</p></details>
+      @foreach ([1, 2, 3, 4, 5, 6] as $n)
+      <details><summary>{{ __('landing.faq.q'.$n) }}</summary><p>{{ __('landing.faq.a'.$n) }}</p></details>
+      @endforeach
     </div>
   </div>
 </section>
@@ -287,31 +348,31 @@ footer a:hover{color:#fff}footer li{margin-bottom:8px;list-style:none}footer ul{
 <section class="cta" id="demo" @if (session('status') || $errors->any()) data-goto="demo" @endif>
   <div class="wrap cta-grid">
     <div class="t rv">
-      <h2>Ready to let patients book themselves?</h2>
-      <p>Request a free demo. We will show you Doclink live, or set you up with a demo login with your own doctors and fees.</p>
-      <p class="fine">No self-serve trial. A real person walks you through it. No credit card needed to book a demo.</p>
+      <h2>{{ __('landing.cta.title') }}</h2>
+      <p>{{ __('landing.cta.text') }}</p>
+      <p class="fine">{{ __('landing.cta.fine') }}</p>
     </div>
     <form class="form rv" method="POST" action="{{ route('demo-requests.store') }}" novalidate>
       @csrf
-      <h3>Request a Demo</h3>
-      <p class="sub">Tell us about your clinic and we will get back to you shortly.</p>
+      <h3>{{ __('landing.form.title') }}</h3>
+      <p class="sub">{{ __('landing.form.sub') }}</p>
       @if (session('status'))
-        <div class="ok" role="status">Thanks! We've got your request and will be in touch shortly.</div>
+        <div class="ok" role="status">{{ __('landing.form.ok') }}</div>
       @endif
-      <label for="d_name">Your name</label>
+      <label for="d_name">{{ __('landing.form.name') }}</label>
       <input id="d_name" type="text" name="name" value="{{ old('name') }}" required autocomplete="name">
       @error('name')<div class="err">{{ $message }}</div>@enderror
-      <label for="d_clinic">Clinic name</label>
-      <input id="d_clinic" type="text" name="gym_name" value="{{ old('gym_name') }}" required>
-      @error('gym_name')<div class="err">{{ $message }}</div>@enderror
-      <label for="d_email">Email</label>
+      <label for="d_clinic">{{ __('landing.form.clinic') }}</label>
+      <input id="d_clinic" type="text" name="clinic_name" value="{{ old('clinic_name') }}" required>
+      @error('clinic_name')<div class="err">{{ $message }}</div>@enderror
+      <label for="d_email">{{ __('landing.form.email') }}</label>
       <input id="d_email" type="email" name="email" value="{{ old('email') }}" required autocomplete="email">
       @error('email')<div class="err">{{ $message }}</div>@enderror
-      <label for="d_phone">Phone (optional)</label>
+      <label for="d_phone">{{ __('landing.form.phone') }}</label>
       <input id="d_phone" type="text" name="phone" value="{{ old('phone') }}" autocomplete="tel">
-      <label for="d_msg">Anything we should know? (optional)</label>
+      <label for="d_msg">{{ __('landing.form.message') }}</label>
       <textarea id="d_msg" name="message" rows="3">{{ old('message') }}</textarea>
-      <button type="submit" class="btn btn-p btn-lg">Request a Demo</button>
+      <button type="submit" class="btn btn-p btn-lg">{{ __('landing.form.submit') }}</button>
     </form>
   </div>
 </section>
@@ -320,26 +381,27 @@ footer a:hover{color:#fff}footer li{margin-bottom:8px;list-style:none}footer ul{
 <footer>
   <div class="wrap">
     <div class="fgrid2">
-      <div><img class="logo" src="/assets/brand/doclink-logo-white.png" alt="Doclink" width="126" height="42"><p style="max-width:340px">Clinic management with online booking for every doctor.</p>
-        <a class="by" href="https://axcore.org" target="_blank" rel="noopener"><img src="/assets/brand/axcore-mark-white.png" alt="" width="22" height="22"><span>Doclink is built by Axcore Solutions</span></a></div>
-      <div><h4>Product</h4><ul><li><a href="#features">Features</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#faq">FAQ</a></li><li><a href="/login">Log in</a></li></ul></div>
-      <div><h4>Contact</h4><ul><li><a href="mailto:mail@axcore.org">mail@axcore.org</a></li><li><a href="https://wa.me/393522011812" target="_blank" rel="noopener">WhatsApp +39 352 201 1812</a></li><li><a href="https://axcore.org" target="_blank" rel="noopener">axcore.org</a></li></ul></div>
+      <div><img class="logo" src="/assets/brand/doclink-logo-white.png" alt="Doclink" width="126" height="42"><p style="max-width:340px">{{ __('landing.footer.tagline') }}</p>
+        <a class="by" href="https://axcore.org" target="_blank" rel="noopener"><img src="/assets/brand/axcore-mark-white.png" alt="" width="22" height="22"><span>{{ __('landing.footer.built_by') }}</span></a></div>
+      <div><h4>{{ __('landing.footer.product') }}</h4><ul><li><a href="#features">{{ __('landing.nav.features') }}</a></li><li><a href="#pricing">{{ __('landing.nav.pricing') }}</a></li><li><a href="#faq">{{ __('landing.nav.faq') }}</a></li><li><a href="/login">{{ __('landing.nav.login') }}</a></li></ul></div>
+      <div><h4>{{ __('landing.footer.contact') }}</h4><ul><li><a href="mailto:mail@axcore.org">mail@axcore.org</a></li><li><a href="https://wa.me/393522011812" target="_blank" rel="noopener">{{ __('landing.footer.whatsapp') }}</a></li><li><a href="https://axcore.org" target="_blank" rel="noopener">axcore.org</a></li></ul></div>
     </div>
-    <div class="copy"><span>&copy; {{ date('Y') }} Doclink by Axcore Solutions, Italy</span><span><a href="https://axcore.org/privacy-policy/" target="_blank" rel="noopener">Privacy</a> &nbsp;&middot;&nbsp; <a href="https://axcore.org/terms-conditions/" target="_blank" rel="noopener">Terms</a></span></div>
+    <div class="copy"><span>&copy; {{ date('Y') }} {{ __('landing.footer.copyright') }}</span><span><a href="https://axcore.org/privacy-policy/" target="_blank" rel="noopener">{{ __('landing.footer.privacy') }}</a> &nbsp;&middot;&nbsp; <a href="https://axcore.org/terms-conditions/" target="_blank" rel="noopener">{{ __('landing.footer.terms') }}</a> &nbsp;&middot;&nbsp; <a href="https://db-ip.com" target="_blank" rel="noopener">{{ __('landing.footer.geo_credit') }}</a></span></div>
   </div>
 </footer>
 
-@verbatim
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Doclink","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://doclink.axcore.org/","description":"Clinic management software with an online booking page for every doctor, patient files, prescriptions on letterhead, billing and accounting.","publisher":{"@type":"Organization","name":"Axcore Solutions","url":"https://axcore.org"},"offers":[{"@type":"Offer","name":"Monthly","price":"29","priceCurrency":"USD"},{"@type":"Offer","name":"Yearly","price":"299","priceCurrency":"USD"}]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can any kind of doctor use Doclink?","acceptedAnswer":{"@type":"Answer","text":"Yes. Dentists, general practitioners, dermatologists, pediatricians and other specialists all use the same flow, each with their own speciality, timings, session length and fees."}},{"@type":"Question","name":"Does it sync with Google Calendar or Outlook?","acceptedAnswer":{"@type":"Answer","text":"Doctors can subscribe to a personal calendar link in Google Calendar or Outlook, and patients receive a calendar file and add-to-calendar links. It is a link-based sync, not two-way."}},{"@type":"Question","name":"What if a patient changes their phone number?","acceptedAnswer":{"@type":"Answer","text":"The patient file is tied to the phone number. The same number is added to the same history; a new number starts a new file."}},{"@type":"Question","name":"Is there a free trial?","acceptedAnswer":{"@type":"Answer","text":"Not a self-serve one. Request a free demo and we will walk you through it live or give you a demo login."}}]}</script>
-@endverbatim
+<script type="application/ld+json">{!! json_encode($ldApp, $jsonFlags) !!}</script>
+<script type="application/ld+json">{!! json_encode($ldFaqDoc, $jsonFlags) !!}</script>
 <script>
 (function () {
   var h = document.getElementById('hdr'), b = document.getElementById('burger'), m = document.getElementById('mnav');
   function s() { h.classList.toggle('sc', window.scrollY > 20); }
   window.addEventListener('scroll', s, { passive: true }); s();
   b.addEventListener('click', function () { var o = m.classList.toggle('open'); b.setAttribute('aria-expanded', o ? 'true' : 'false'); });
-  [].forEach.call(m.querySelectorAll('a'), function (a) { a.addEventListener('click', function () { m.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); }); });
+  [].forEach.call(m.querySelectorAll('a[href^="#"]'), function (a) { a.addEventListener('click', function () { m.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); }); });
+  var sw = document.querySelectorAll('.sw');
+  document.addEventListener('click', function (e) { [].forEach.call(sw, function (d) { if (!d.contains(e.target)) d.removeAttribute('open'); }); });
+  [].forEach.call(sw, function (d) { d.addEventListener('toggle', function () { if (d.open) [].forEach.call(sw, function (o) { if (o !== d) o.removeAttribute('open'); }); }); });
   var els = document.querySelectorAll('.rv');
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .12 });

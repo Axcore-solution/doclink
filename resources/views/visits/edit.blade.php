@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Consultation')
+@section('title', __('visits.edit.title'))
 @push('head')<style>
 .med-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;align-items:start;margin-bottom:10px}
 .med-row .input{height:40px}
@@ -12,57 +12,57 @@
 <a href="{{ route('patients.show', $patient) }}" class="back-link"><x-icon name="arrow-left" :size="15" /> {{ $patient->name }}</a>
 <div class="page-head" data-animate>
   <div style="display:flex;align-items:center;gap:14px"><x-avatar :name="$patient->name" size="lg" />
-    <div><h1>{{ $patient->name }}</h1><p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="code">{{ $patient->code() }}</span>@if ($patient->dob)<span>{{ $patient->dob->age }} yrs</span>@endif @if ($patient->gender)<span>{{ ucfirst($patient->gender) }}</span>@endif<span>· {{ $visit->doctor->name }} · {{ $visit->visited_on->format('M j, Y') }}</span><span class="badge {{ $done ? 'badge-success' : 'badge-warning' }}">{{ $done ? 'Completed' : 'In progress' }}</span></p></div></div>
-  @if ($done)<div class="page-actions"><a class="btn btn-secondary" href="{{ route('visits.prescription', $visit) }}" target="_blank" rel="noopener"><x-icon name="eye" :size="17" /> Prescription</a><a class="btn btn-secondary" href="{{ route('visits.prescription', ['visit' => $visit, 'download' => 1]) }}"><x-icon name="download" :size="17" /> PDF</a>
-    <form method="POST" action="{{ route('visits.prescription.send', $visit) }}">@csrf<button class="btn btn-primary" type="submit"><x-icon name="mail" :size="17" /> Email to patient</button></form></div>@endif
+    <div><h1>{{ $patient->name }}</h1><p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="code">{{ $patient->code() }}</span>@if ($patient->dob)<span>{{ trans_choice('visits.edit.years', $patient->dob->age, ['count' => $patient->dob->age]) }}</span>@endif @if ($patient->gender)<span>{{ \Illuminate\Support\Facades\Lang::has('common.gender.'.$patient->gender) ? __('common.gender.'.$patient->gender) : ucfirst($patient->gender) }}</span>@endif<span>· {{ $visit->doctor->name }} · {{ \App\Support\Fmt::date($visit->visited_on) }}</span><span class="badge {{ $done ? 'badge-success' : 'badge-warning' }}">{{ $done ? __('visits.edit.completed') : __('visits.edit.in_progress') }}</span></p></div></div>
+  @if ($done)<div class="page-actions"><a class="btn btn-secondary" href="{{ route('visits.prescription', $visit) }}" target="_blank" rel="noopener"><x-icon name="eye" :size="17" /> {{ __('visits.edit.prescription') }}</a><a class="btn btn-secondary" href="{{ route('visits.prescription', ['visit' => $visit, 'download' => 1]) }}"><x-icon name="download" :size="17" /> {{ __('visits.edit.pdf') }}</a>
+    <form method="POST" action="{{ route('visits.prescription.send', $visit) }}">@csrf<button class="btn btn-primary" type="submit"><x-icon name="mail" :size="17" /> {{ __('visits.edit.email_patient') }}</button></form></div>@endif
 </div>
-@if ($patient->alerts)<div class="callout warn" style="margin-bottom:18px"><x-icon name="alert" :size="20" /><div><b>Medical alerts:</b> {{ $patient->alerts }}</div></div>@endif
+@if ($patient->alerts)<div class="callout warn" style="margin-bottom:18px"><x-icon name="alert" :size="20" /><div><b>{{ __('visits.edit.alerts') }}</b> {{ $patient->alerts }}</div></div>@endif
 
 <div class="grid grid-main">
   <form method="POST" action="{{ route('visits.update', $visit) }}" enctype="multipart/form-data" class="card" data-animate style="--i:1" id="consult" novalidate>
     @csrf @method('PUT')
     <div class="form-section">
-      <h3>Clinical notes</h3>
+      <h3>{{ __('visits.edit.section_notes') }}</h3>
       <div class="fields" style="grid-template-columns:1fr">
-        <div class="field"><label class="label" for="complaint">Complaint / reason for visit</label><textarea class="textarea" id="complaint" name="complaint" rows="2">{{ old('complaint', $visit->complaint) }}</textarea></div>
-        <div class="field"><label class="label" for="diagnosis">Diagnosis</label><textarea class="textarea" id="diagnosis" name="diagnosis" rows="4" placeholder="What the doctor found">{{ old('diagnosis', $visit->diagnosis) }}</textarea></div>
-        <div class="field"><label class="label" for="notes">Private notes <span class="opt">(not printed on the prescription)</span></label><textarea class="textarea" id="notes" name="notes" rows="3">{{ old('notes', $visit->notes) }}</textarea></div>
+        <div class="field"><label class="label" for="complaint">{{ __('visits.edit.complaint') }}</label><textarea class="textarea" id="complaint" name="complaint" rows="2">{{ old('complaint', $visit->complaint) }}</textarea></div>
+        <div class="field"><label class="label" for="diagnosis">{{ __('visits.edit.diagnosis') }}</label><textarea class="textarea" id="diagnosis" name="diagnosis" rows="4" placeholder="{{ __('visits.edit.diagnosis_ph') }}">{{ old('diagnosis', $visit->diagnosis) }}</textarea></div>
+        <div class="field"><label class="label" for="notes">{{ __('visits.edit.notes') }} <span class="opt">{{ __('visits.edit.notes_hint') }}</span></label><textarea class="textarea" id="notes" name="notes" rows="3">{{ old('notes', $visit->notes) }}</textarea></div>
       </div>
     </div>
 
     <div class="form-section">
-      <h3>Prescription</h3><p>Each medicine on its own line. It prints on the clinic letterhead.</p>
+      <h3>{{ __('visits.edit.section_rx') }}</h3><p>{{ __('visits.edit.rx_hint') }}</p>
       <div id="meds">
         @php $rows = old('items', $visit->items->map(fn ($i) => $i->only('medicine', 'dosage', 'frequency', 'duration', 'instructions'))->all()) ?: [[]]; @endphp
         @foreach ($rows as $n => $r)
-          <div class="med-row"><input class="input med-name" name="items[{{ $n }}][medicine]" value="{{ $r['medicine'] ?? '' }}" placeholder="Medicine, e.g. Amoxicillin 500mg" list="meds-list"><input class="input" name="items[{{ $n }}][dosage]" value="{{ $r['dosage'] ?? '' }}" placeholder="Dose"><input class="input" name="items[{{ $n }}][frequency]" value="{{ $r['frequency'] ?? '' }}" placeholder="e.g. 3 times a day"><input class="input" name="items[{{ $n }}][duration]" value="{{ $r['duration'] ?? '' }}" placeholder="e.g. 5 days"><button type="button" class="btn btn-ghost btn-icon" data-remove aria-label="Remove"><x-icon name="x" :size="17" /></button><input class="input med-ins" name="items[{{ $n }}][instructions]" value="{{ $r['instructions'] ?? '' }}" placeholder="Instructions, e.g. after meals"></div>
+          <div class="med-row"><input class="input med-name" name="items[{{ $n }}][medicine]" value="{{ $r['medicine'] ?? '' }}" placeholder="{{ __('visits.edit.medicine_ph') }}" list="meds-list"><input class="input" name="items[{{ $n }}][dosage]" value="{{ $r['dosage'] ?? '' }}" placeholder="{{ __('visits.edit.dose_ph') }}"><input class="input" name="items[{{ $n }}][frequency]" value="{{ $r['frequency'] ?? '' }}" placeholder="{{ __('visits.edit.frequency_ph') }}"><input class="input" name="items[{{ $n }}][duration]" value="{{ $r['duration'] ?? '' }}" placeholder="{{ __('visits.edit.duration_ph') }}"><button type="button" class="btn btn-ghost btn-icon" data-remove aria-label="{{ __('visits.edit.remove') }}"><x-icon name="x" :size="17" /></button><input class="input med-ins" name="items[{{ $n }}][instructions]" value="{{ $r['instructions'] ?? '' }}" placeholder="{{ __('visits.edit.instructions_ph') }}"></div>
         @endforeach
       </div>
-      <button type="button" class="btn btn-secondary btn-sm" id="add-med"><x-icon name="plus" :size="15" /> Add medicine</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="add-med"><x-icon name="plus" :size="15" /> {{ __('visits.edit.add_medicine') }}</button>
       <div class="fields mt-4" style="grid-template-columns:2fr 1fr">
-        <div class="field"><label class="label" for="advice">Advice / instructions</label><textarea class="textarea" id="advice" name="advice" rows="3" placeholder="Rest, diet, precautions...">{{ old('advice', $visit->advice) }}</textarea></div>
-        <div class="field"><label class="label" for="follow_up_on">Follow-up on</label><input class="input" id="follow_up_on" type="date" name="follow_up_on" value="{{ old('follow_up_on', $visit->follow_up_on?->toDateString()) }}"></div>
+        <div class="field"><label class="label" for="advice">{{ __('visits.edit.advice') }}</label><textarea class="textarea" id="advice" name="advice" rows="3" placeholder="{{ __('visits.edit.advice_ph') }}">{{ old('advice', $visit->advice) }}</textarea></div>
+        <div class="field"><label class="label" for="follow_up_on">{{ __('visits.edit.follow_up') }}</label><input class="input" id="follow_up_on" type="date" name="follow_up_on" value="{{ old('follow_up_on', $visit->follow_up_on?->toDateString()) }}"></div>
       </div>
     </div>
 
     <div class="form-section">
-      <h3>Lab reports and documents</h3><p>Upload test results, scans or letters. They are added to this patient's file (PDF, JPG, PNG, up to 10 MB each).</p>
-      @foreach ($visit->documents as $doc)<div class="list-item" style="padding:8px 0"><span class="icon-chip"><x-icon name="file-text" :size="17" /></span><div class="grow"><b>{{ $doc->title }}</b><small>{{ $doc->sizeLabel() }}</small></div><a class="btn btn-secondary btn-sm" href="{{ route('documents.show', $doc) }}" target="_blank" rel="noopener">View</a></div>@endforeach
-      <div id="files" class="mt-3"><div class="file-row"><input class="input" type="text" name="file_titles[]" placeholder="Title, e.g. Blood test"><input class="input" type="file" name="files[]" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx" style="padding-top:9px"><span></span></div></div>
-      <button type="button" class="btn btn-secondary btn-sm" id="add-file"><x-icon name="plus" :size="15" /> Add another file</button>
+      <h3>{{ __('visits.edit.section_docs') }}</h3><p>{{ __('visits.edit.docs_hint') }}</p>
+      @foreach ($visit->documents as $doc)<div class="list-item" style="padding:8px 0"><span class="icon-chip"><x-icon name="file-text" :size="17" /></span><div class="grow"><b>{{ $doc->title }}</b><small>{{ $doc->sizeLabel() }}</small></div><a class="btn btn-secondary btn-sm" href="{{ route('documents.show', $doc) }}" target="_blank" rel="noopener">{{ __('visits.edit.view') }}</a></div>@endforeach
+      <div id="files" class="mt-3"><div class="file-row"><input class="input" type="text" name="file_titles[]" placeholder="{{ __('visits.edit.file_title_ph') }}"><input class="input" type="file" name="files[]" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx" style="padding-top:9px"><span></span></div></div>
+      <button type="button" class="btn btn-secondary btn-sm" id="add-file"><x-icon name="plus" :size="15" /> {{ __('visits.edit.add_file') }}</button>
     </div>
 
     <div class="form-actions" style="position:sticky;bottom:0">
-      <button type="submit" name="action" value="save" class="btn btn-secondary">Save</button>
-      @unless ($done)<button type="submit" name="action" value="complete" class="btn btn-primary"><x-icon name="check" :size="17" /> Complete visit and send prescription</button>@endunless
+      <button type="submit" name="action" value="save" class="btn btn-secondary">{{ __('visits.edit.save') }}</button>
+      @unless ($done)<button type="submit" name="action" value="complete" class="btn btn-primary"><x-icon name="check" :size="17" /> {{ __('visits.edit.complete') }}</button>@endunless
     </div>
   </form>
 
   <aside class="stack" data-animate style="--i:2">
-    <section class="card"><div class="card-head"><div><h3>Previous visits</h3></div></div>
-      <div class="list">@forelse ($previous as $p)<a class="list-item" href="{{ route('visits.edit', $p) }}"><span class="icon-chip"><x-icon name="calendar" :size="17" /></span><div class="grow"><b>{{ $p->visited_on->format('M j, Y') }}</b><small>{{ \Illuminate\Support\Str::limit($p->diagnosis ?: ($p->complaint ?: 'No notes'), 70) }}</small></div></a>@empty<x-empty-state icon="file-text" title="First visit" text="No earlier visits in this file." />@endforelse</div></section>
-    <section class="card card-pad"><dl class="dl"><dt>Phone</dt><dd>{{ $patient->phone }}</dd><dt>Email</dt><dd>{{ $patient->email ?: 'Not added' }}</dd><dt>First visit</dt><dd>{{ $patient->first_visit_on?->format('M j, Y') }}</dd></dl>
-      @unless ($patient->email)<p class="muted mt-3" style="font-size:12.5px">Add the patient's email so the prescription can be sent. <a class="card-link" href="{{ route('patients.edit', $patient) }}">Edit details</a></p>@endunless</section>
+    <section class="card"><div class="card-head"><div><h3>{{ __('visits.edit.previous') }}</h3></div></div>
+      <div class="list">@forelse ($previous as $p)<a class="list-item" href="{{ route('visits.edit', $p) }}"><span class="icon-chip"><x-icon name="calendar" :size="17" /></span><div class="grow"><b>{{ \App\Support\Fmt::date($p->visited_on) }}</b><small>{{ \Illuminate\Support\Str::limit($p->diagnosis ?: ($p->complaint ?: __('visits.edit.no_notes')), 70) }}</small></div></a>@empty<x-empty-state icon="file-text" :title="__('visits.edit.first_visit_title')" :text="__('visits.edit.first_visit_text')" />@endforelse</div></section>
+    <section class="card card-pad"><dl class="dl"><dt>{{ __('visits.edit.phone') }}</dt><dd>{{ $patient->phone }}</dd><dt>{{ __('visits.edit.email') }}</dt><dd>{{ $patient->email ?: __('visits.edit.not_added') }}</dd><dt>{{ __('visits.edit.first_visit') }}</dt><dd>{{ $patient->first_visit_on ? \App\Support\Fmt::date($patient->first_visit_on) : '-' }}</dd></dl>
+      @unless ($patient->email)<p class="muted mt-3" style="font-size:12.5px">{{ __('visits.edit.add_email') }} <a class="card-link" href="{{ route('patients.edit', $patient) }}">{{ __('visits.edit.edit_details') }}</a></p>@endunless</section>
   </aside>
 </div>
 <datalist id="meds-list"><option>Paracetamol 500mg</option><option>Ibuprofen 400mg</option><option>Amoxicillin 500mg</option><option>Azithromycin 500mg</option><option>Omeprazole 20mg</option><option>Cetirizine 10mg</option><option>Metformin 500mg</option><option>Vitamin D3</option></datalist>

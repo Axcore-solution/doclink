@@ -60,7 +60,7 @@ class AppointmentController extends Controller
         $doctor = Doctor::where('active', true)->findOrFail($data['doctor_id']);
         $a = $booking->create($doctor, $data, 'reception');
 
-        return redirect()->route('appointments.index', ['date' => $a->starts_at->toDateString()])->with('status', 'Appointment booked')->with('status_detail', $a->name.' at '.$a->starts_at->format('g:i A'));
+        return redirect()->route('appointments.index', ['date' => $a->starts_at->toDateString()])->with('status', __('appointments.flash.booked'))->with('status_detail', __('appointments.flash.booked_detail', ['name' => $a->name, 'time' => \App\Support\Fmt::time($a->starts_at)]));
     }
 
     public function checkInForm(Appointment $appointment): View|RedirectResponse
@@ -90,12 +90,12 @@ class AppointmentController extends Controller
 
         $errors = [];
         if ($cents === 0 && empty($data['waived_reason'])) {
-            $errors['waived_reason'] = 'Please say why there is no fee (referral, invited by the doctor, follow-up...).';
+            $errors['waived_reason'] = __('appointments.errors.waived_reason');
         }
         if ($cents > 0 && in_array($data['method'] ?? '', ['bank_transfer', 'online'], true)) {
-            foreach (['transaction_ref' => 'the transaction ID', 'bank_name' => 'the bank name'] as $k => $label) {
+            foreach (['transaction_ref', 'bank_name'] as $k) {
                 if (empty($data[$k])) {
-                    $errors[$k] = 'Please enter '.$label.'.';
+                    $errors[$k] = __('appointments.errors.'.$k);
                 }
             }
         }
@@ -132,21 +132,21 @@ class AppointmentController extends Controller
             return $patient;
         });
 
-        return redirect()->route('patients.show', $patient)->with('status', $cents ? 'Payment recorded' : 'Checked in (no fee)')
-            ->with('status_detail', 'Patient file '.$patient->code().' is ready. Start the consultation when the doctor is ready.');
+        return redirect()->route('patients.show', $patient)->with('status', $cents ? __('appointments.flash.payment_recorded') : __('appointments.flash.checked_in_no_fee'))
+            ->with('status_detail', __('appointments.flash.file_ready', ['code' => $patient->code()]));
     }
 
     public function cancel(Appointment $appointment, Booking $booking): RedirectResponse
     {
         $booking->cancel($appointment);
 
-        return back()->with('status', 'Appointment cancelled');
+        return back()->with('status', __('appointments.flash.cancelled'));
     }
 
     public function noShow(Appointment $appointment, Booking $booking): RedirectResponse
     {
         $booking->cancel($appointment, 'no_show');
 
-        return back()->with('status', 'Marked as no show');
+        return back()->with('status', __('appointments.flash.no_show'));
     }
 }

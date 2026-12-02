@@ -76,7 +76,7 @@ class PatientController extends Controller
         ]);
         $patient->update($data);
 
-        return redirect()->route('patients.show', $patient)->with('status', 'Patient details saved');
+        return redirect()->route('patients.show', $patient)->with('status', __('patients.flash.saved'));
     }
 
     public function card(Patient $patient, CardBuilder $cards): View
@@ -95,15 +95,15 @@ class PatientController extends Controller
             'holder_name' => $p->name,
             'code' => $p->code(),
             'subtitle' => $p->phone,
-            'card_title' => 'Patient Card',
-            'id_label' => 'Patient ID',
-            'holder_label' => 'Patient',
-            'since_label' => 'First visit',
-            'valid_label' => 'First visit',
-            'valid_value' => ($p->first_visit_on ?? $p->created_at)->format('M Y'),
-            'since' => ($p->first_visit_on ?? $p->created_at)->format('M j, Y'),
+            'card_title' => __('patients.card_data.card_title'),
+            'id_label' => __('patients.card_data.id_label'),
+            'holder_label' => __('patients.card_data.holder_label'),
+            'since_label' => __('patients.card_data.since_label'),
+            'valid_label' => __('patients.card_data.valid_label'),
+            'valid_value' => \App\Support\Fmt::monthYear($p->first_visit_on ?? $p->created_at),
+            'since' => \App\Support\Fmt::date($p->first_visit_on ?? $p->created_at),
             'qr_url' => route('verify', $p->card_token),
-            'terms' => 'This card identifies you at '.$p->organization->name.'. Please bring it to every visit, or quote your Patient ID or phone number when booking. Your file stays linked to this phone number.',
+            'terms' => __('patients.card_data.terms', ['org' => $p->organization->name]),
         ];
     }
 }

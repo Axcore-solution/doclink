@@ -16,6 +16,12 @@ class Doctor extends Model
 
     public const DAYS = ['mon' => 'Monday', 'tue' => 'Tuesday', 'wed' => 'Wednesday', 'thu' => 'Thursday', 'fri' => 'Friday', 'sat' => 'Saturday', 'sun' => 'Sunday'];
 
+    /** Translated weekday names keyed mon..sun. */
+    public static function dayLabels(): array
+    {
+        return collect(array_keys(self::DAYS))->mapWithKeys(fn ($k) => [$k => __('common.day.'.$k)])->all();
+    }
+
     protected $fillable = [
         'organization_id', 'user_id', 'slug', 'name', 'qualification', 'specialty', 'registration_no', 'bio', 'photo_path', 'phone',
         'languages', 'fee_cents', 'online_fee_cents', 'slot_minutes', 'accepts_clinic', 'accepts_online', 'working_hours', 'public', 'active',
@@ -104,12 +110,13 @@ class Doctor extends Model
         return $out;
     }
 
+    /** Weekly opening hours as [translated day => "9:00 AM to 1:00 PM, ..." | "Closed"], in the current language's time style. */
     public function summaryHours(): array
     {
         $rows = [];
-        foreach (self::DAYS as $k => $label) {
+        foreach (self::dayLabels() as $k => $label) {
             $w = array_values(array_filter($this->working_hours[$k] ?? [], fn ($x) => ! empty($x[0]) && ! empty($x[1])));
-            $rows[$label] = $w ? implode(', ', array_map(fn ($x) => Carbon::createFromFormat('H:i', $x[0])->format('g:i A').' to '.Carbon::createFromFormat('H:i', $x[1])->format('g:i A'), $w)) : 'Closed';
+            $rows[$label] = $w ? implode(', ', array_map(fn ($x) => __('common.time_range', ['from' => \App\Support\Fmt::time(Carbon::createFromFormat('H:i', $x[0])), 'to' => \App\Support\Fmt::time(Carbon::createFromFormat('H:i', $x[1]))]), $w)) : __('common.closed');
         }
 
         return $rows;

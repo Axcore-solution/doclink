@@ -34,9 +34,9 @@ final class Ics
     {
         $a->loadMissing('doctor.organization');
         $org = $a->doctor->organization;
-        $summary = ($a->type === 'online' ? 'Online consultation' : 'Appointment').' with '.$a->doctor->name;
-        $place = $a->type === 'online' ? 'Online (the clinic will share the link)' : trim($org->name.($org->address ? ', '.$org->address : ''));
-        $desc = $org->name."\nPatient: ".$a->name.($a->reason ? "\nReason: ".$a->reason : '')."\nManage: ".route('appointments.public', $a->token);
+        $summary = __($a->type === 'online' ? 'mail.ics.summary_online' : 'mail.ics.summary_clinic', ['doctor' => $a->doctor->name]);
+        $place = $a->type === 'online' ? __('mail.ics.place_online') : trim($org->name.($org->address ? ', '.$org->address : ''));
+        $desc = $org->name."\n".__('common.patient').': '.$a->name.($a->reason ? "\n".__('mail.reason').': '.$a->reason : '')."\n".__('mail.ics.manage').': '.route('appointments.public', $a->token);
 
         return [$summary, $place, $desc];
     }
@@ -45,7 +45,7 @@ final class Ics
     {
         [$summary, $place, $desc] = self::describe($a);
         if ($forDoctor) {
-            $summary = ($a->type === 'online' ? 'Online: ' : '').$a->name.' ('.$a->doctor->specialty.')';
+            $summary = ($a->type === 'online' ? __('mail.ics.online_prefix').' ' : '').$a->name.($a->doctor->specialty ? ' ('.$a->doctor->specialty.')' : '');
         }
 
         $lines = [
@@ -58,7 +58,7 @@ final class Ics
             'LOCATION:'.self::esc($place),
             'DESCRIPTION:'.self::esc($desc),
             'STATUS:'.($a->status === 'cancelled' ? 'CANCELLED' : 'CONFIRMED'),
-            'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Appointment reminder', 'TRIGGER:-PT60M', 'END:VALARM',
+            'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:'.self::esc(__('mail.ics.alarm')), 'TRIGGER:-PT60M', 'END:VALARM',
             'END:VEVENT',
         ];
 

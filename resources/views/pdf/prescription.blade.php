@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="{{ \Axcore\CoreSaas\Support\Locales::htmlLang() }}">
 <head>
 <meta charset="utf-8">
 <style>
@@ -18,7 +18,7 @@
 </head>
 <body>
 <div class="accent-bar"><div class="tip"></div></div>
-<div class="doc-footer"><table><tr><td><b>{{ $org->name }}</b>@if ($org->address) &nbsp;·&nbsp; {{ $org->address }}@endif @if ($org->phone) &nbsp;·&nbsp; {{ $org->phone }}@endif</td></tr><tr><td class="faint">This prescription was issued electronically by {{ $doctor->name }} &nbsp;·&nbsp; Powered by Doclink, Axcore Solutions &nbsp;·&nbsp; axcore.org</td></tr></table></div>
+<div class="doc-footer"><table><tr><td><b>{{ $org->name }}</b>@if ($org->address) &nbsp;·&nbsp; {{ $org->address }}@endif @if ($org->phone) &nbsp;·&nbsp; {{ $org->phone }}@endif</td></tr><tr><td class="faint">{{ __('pdf.issued_by', ['doctor' => $doctor->name]) }} &nbsp;·&nbsp; {{ __('pdf.powered_by') }} &nbsp;·&nbsp; axcore.org</td></tr></table></div>
 
 <table class="hdr"><tr>
   <td style="width:58%">
@@ -30,28 +30,28 @@
     <div style="font-size:13pt;line-height:17pt;font-weight:600;color:#10142a">{{ $doctor->name }}</div>
     @if ($doctor->qualification)<div class="head-meta">{{ $doctor->qualification }}</div>@endif
     @if ($doctor->specialty)<div class="head-meta" style="color:{{ $primary }};font-weight:600">{{ $doctor->specialty }}</div>@endif
-    @if ($doctor->registration_no)<div class="head-meta">Reg. No. {{ $doctor->registration_no }}</div>@endif
+    @if ($doctor->registration_no)<div class="head-meta">{{ __('pdf.reg_no', ['no' => $doctor->registration_no]) }}</div>@endif
   </td>
 </tr></table>
 <div class="rule"></div>
 
 <table><tr>
-  <td style="width:60%"><div class="lbl">Patient</div><div style="font-size:11pt;line-height:14pt;font-weight:600">{{ $patient->name }}</div>
-    <div class="muted" style="font-size:8pt;line-height:11pt">{{ $patient->code() }} · {{ $patient->phone }}@if ($patient->dob) · {{ $patient->dob->age }} yrs @endif @if ($patient->gender) · {{ ucfirst($patient->gender) }} @endif</div></td>
-  <td style="text-align:right"><div class="lbl">Date</div><div style="font-size:10pt;line-height:14pt;font-weight:600">{{ $visit->visited_on->format('F j, Y') }}</div></td>
+  <td style="width:60%"><div class="lbl">{{ __('pdf.patient') }}</div><div style="font-size:11pt;line-height:14pt;font-weight:600">{{ $patient->name }}</div>
+    <div class="muted" style="font-size:8pt;line-height:11pt">{{ $patient->code() }} · {{ $patient->phone }}@if ($patient->dob) · {{ trans_choice('pdf.age_years', $patient->dob->age, ['count' => $patient->dob->age]) }} @endif @if ($patient->gender) · {{ \Illuminate\Support\Facades\Lang::has('common.gender.'.$patient->gender) ? __('common.gender.'.$patient->gender) : ucfirst($patient->gender) }} @endif</div></td>
+  <td style="text-align:right"><div class="lbl">{{ __('pdf.date') }}</div><div style="font-size:10pt;line-height:14pt;font-weight:600">{{ \Axcore\CoreSaas\Support\Pdf::date($visit->visited_on) }}</div></td>
 </tr></table>
 
-@if ($visit->complaint)<div class="blk"><div class="t">Complaint</div><p>{{ $visit->complaint }}</p></div>@endif
-@if ($visit->diagnosis)<div class="blk"><div class="t">Diagnosis</div><p style="white-space:pre-line">{{ $visit->diagnosis }}</p></div>@endif
+@if ($visit->complaint)<div class="blk"><div class="t">{{ __('pdf.complaint') }}</div><p>{{ $visit->complaint }}</p></div>@endif
+@if ($visit->diagnosis)<div class="blk"><div class="t">{{ __('pdf.diagnosis') }}</div><p style="white-space:pre-line">{{ $visit->diagnosis }}</p></div>@endif
 
 @if ($visit->items->count())
-  <div class="blk"><div class="t" style="margin-bottom:1.5mm"><b style="font-size:11pt;color:'#0f8f80'">Rx</b>&nbsp; Prescription</div>
-    <table class="items"><thead><tr><th class="n">#</th><th>Medicine</th><th>Dose</th><th>Frequency</th><th>Duration</th></tr></thead>
+  <div class="blk"><div class="t" style="margin-bottom:1.5mm"><b style="font-size:11pt;color:'#0f8f80'">Rx</b>&nbsp; {{ __('pdf.prescription') }}</div>
+    <table class="items"><thead><tr><th class="n">#</th><th>{{ __('pdf.medicine') }}</th><th>{{ __('pdf.dose') }}</th><th>{{ __('pdf.frequency') }}</th><th>{{ __('pdf.duration') }}</th></tr></thead>
       <tbody>@foreach ($visit->items as $i => $item)<tr><td class="n">{{ $i + 1 }}</td><td><b>{{ $item->medicine }}</b>@if ($item->instructions)<div class="muted" style="font-size:7.6pt;line-height:10pt">{{ $item->instructions }}</div>@endif</td><td>{{ $item->dosage }}</td><td>{{ $item->frequency }}</td><td>{{ $item->duration }}</td></tr>@endforeach</tbody></table></div>
 @endif
 
-@if ($visit->advice)<div class="blk"><div class="t">Advice</div><p style="white-space:pre-line">{{ $visit->advice }}</p></div>@endif
-@if ($visit->follow_up_on)<div class="blk"><div class="t">Follow-up</div><p><b>{{ $visit->follow_up_on->format('l, F j, Y') }}</b></p></div>@endif
+@if ($visit->advice)<div class="blk"><div class="t">{{ __('pdf.advice') }}</div><p style="white-space:pre-line">{{ $visit->advice }}</p></div>@endif
+@if ($visit->follow_up_on)<div class="blk"><div class="t">{{ __('pdf.follow_up') }}</div><p><b>{{ \Axcore\CoreSaas\Support\Pdf::date($visit->follow_up_on) }}</b></p></div>@endif
 
 <div class="sig"><div class="sigline"><b>{{ $doctor->name }}</b><br><span class="muted">{{ $doctor->qualification }}</span></div></div>
 </body>

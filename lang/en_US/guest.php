@@ -1,0 +1,45 @@
+<?php
+
+return [
+    'art' => [
+        'title_a' => 'Run your clinic,',
+        'title_b' => 'not your paperwork.',
+        'lead' => 'Appointments, patient files, prescriptions and billing in one place, on your phone or desktop.',
+        'point1' => 'Online booking page for every doctor',
+        'point2' => 'Patient files and prescriptions in one tap',
+        'point3' => 'Letterhead PDFs, invoices and clear accounts',
+        'built_by' => 'Doclink is built by',
+    ],
+    'privacy' => 'Privacy',
+    'password' => 'Password',
+    'show_password' => 'Show password',
+    'email_placeholder' => 'you@yourclinic.com',
+    'login' => [
+        'title' => 'Sign in',
+        'heading' => 'Welcome back',
+        'sub' => 'Sign in to manage your clinic.',
+        'password_placeholder' => 'Your password',
+        'remember' => 'Keep me signed in',
+        'forgot' => 'Forgot password?',
+        'submit' => 'Sign in',
+        'new_to' => 'New to Doclink?',
+        'request_demo' => 'Request a free demo',
+    ],
+    'forgot' => [
+        'title' => 'Reset your password',
+        'heading' => 'Forgot your password?',
+        'sub' => 'Enter your email and we\'ll send you a link to choose a new one.',
+        'sent_title' => 'Check your inbox.',
+        'sent_text' => 'If an account exists for that email, a reset link is on its way.',
+        'submit' => 'Send reset link',
+        'back' => 'Back to sign in',
+    ],
+    'reset' => [
+        'title' => 'Choose a new password',
+        'sub' => 'Use at least 8 characters. A mix of letters, numbers and symbols is strongest.',
+        'new_password' => 'New password',
+        'confirm' => 'Confirm new password',
+        'submit' => 'Save new password',
+        'done' => 'Password updated. You can sign in now.',
+    ],
+];

@@ -32,7 +32,7 @@ class BillingController extends Controller
         } catch (\Throwable $e) {
             report($e);
 
-            return back()->withErrors(['plan' => 'Checkout is not available right now. Please try again shortly or contact us.']);
+            return back()->withErrors(['plan' => __('billing.flash.checkout_unavailable')]);
         }
 
         PlanSubscription::create([
@@ -45,7 +45,7 @@ class BillingController extends Controller
         $approveUrl = collect($result['links'] ?? [])->firstWhere('rel', 'approve')['href'] ?? null;
 
         if (! $approveUrl) {
-            return back()->withErrors(['plan' => 'Could not start checkout with PayPal. Please try again.']);
+            return back()->withErrors(['plan' => __('billing.flash.checkout_failed')]);
         }
 
         return redirect()->away($approveUrl);
@@ -54,13 +54,13 @@ class BillingController extends Controller
     public function returnFromPaypal(): RedirectResponse
     {
         return redirect()->route('billing.index')
-            ->with('status', 'Thanks! Your subscription is being confirmed by PayPal - this usually takes a few seconds.');
+            ->with('status', __('billing.flash.confirming'));
     }
 
     public function cancelFromPaypal(): RedirectResponse
     {
         return redirect()->route('billing.index')
-            ->with('status', 'Checkout was cancelled.');
+            ->with('status', __('billing.flash.checkout_cancelled'));
     }
 
     public function cancel(PayPalSubscriptionService $paypal): RedirectResponse
@@ -72,6 +72,6 @@ class BillingController extends Controller
             $paypal->cancelSubscription($subscription->paypal_subscription_id);
         }
 
-        return redirect()->route('billing.index')->with('status', 'Your subscription has been cancelled.');
+        return redirect()->route('billing.index')->with('status', __('billing.flash.cancelled'));
     }
 }

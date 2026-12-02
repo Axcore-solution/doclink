@@ -18,6 +18,16 @@ use App\Http\Controllers\VisitController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => view('landing'))->name('home');
+
+// Portal language switch: remembered in a cookie and saved on the signed-in clinic (so staff emails and exports follow it).
+Route::get('/ui-language/{code}', function (string $code) {
+    abort_unless(\Axcore\CoreSaas\Support\Locales::valid($code), 404);
+    if ($org = auth()->user()?->organization) {
+        $org->update(['locale' => $code]);
+    }
+
+    return back(fallback: '/')->withCookie(cookie('lang', $code, 60 * 24 * 365));
+})->name('ui.lang');
 Route::post('/demo-requests', [DemoRequestController::class, 'store'])->name('demo-requests.store')->middleware('throttle:10,1');
 
 // ---- Public (no login): doctor pages, booking, patient's own appointment page, calendar feeds, QR check ----

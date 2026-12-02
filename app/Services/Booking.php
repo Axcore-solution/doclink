@@ -6,6 +6,7 @@ use App\Mail\ClinicMail;
 use App\Models\Appointment;
 use App\Models\Doctor;
 use App\Models\Patient;
+use Axcore\CoreSaas\Support\Locales;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -28,7 +29,7 @@ class Booking
 
             $free = collect($doctor->slotsFor($start->copy()->startOfDay()))->contains(fn (Carbon $s) => $s->equalTo($start));
             if (! $free && $source === 'online') {
-                throw new RuntimeException('That time was just taken. Please pick another slot.');
+                throw new RuntimeException(__('public.booking.slot_taken'));
             }
 
             $key = Patient::phoneKey($data['phone']);
@@ -47,6 +48,7 @@ class Booking
                 'type' => $type,
                 'reason' => $data['reason'] ?? null,
                 'source' => $source,
+                'locale' => Locales::valid($data['locale'] ?? null) ? $data['locale'] : null,
                 'status' => 'booked',
                 'fee_cents' => $type === 'online' ? $doctor->online_fee_cents : $doctor->fee_cents,
             ]);

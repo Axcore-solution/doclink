@@ -27,6 +27,6 @@ class DocumentController extends Controller
         Storage::disk('local')->delete($document->path);
         $document->delete();
 
-        return back()->with('status', 'Document removed');
+        return back()->with('status', __('common.document_removed'));
     }
 }

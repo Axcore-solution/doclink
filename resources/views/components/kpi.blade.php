@@ -1,10 +1,23 @@
 @props([
   'label', 'value' => 0, 'prefix' => '', 'suffix' => '', 'decimals' => 0, 'icon' => 'chart', 'tone' => 'indigo',
-  'delta' => null, 'deltaLabel' => 'vs last month', 'hint' => null, 'href' => null, 'alert' => false, 'i' => 0, 'invert' => false,
+  'delta' => null, 'deltaLabel' => null, 'hint' => null, 'href' => null, 'alert' => false, 'i' => 0, 'invert' => false, 'money' => false,
 ])
 @php
   $tag = $href ? 'a' : 'div';
-  $shown = ($value < 0 ? '-' : '').$prefix.number_format(abs($value), $decimals).$suffix;
+  if ($money) {
+    $cur = \App\Support\Fmt::currency();
+    $sym = \App\Support\Fmt::symbol($cur);
+    $decimals = \Axcore\CoreSaas\Support\Currencies::ALL[$cur][3];
+    if (\Axcore\CoreSaas\Support\Locales::base() === 'en') {
+      $prefix = $sym.((strlen($sym) > 1 || $sym === '₹') ? ' ' : '');
+      $suffix = '';
+    } else {
+      $prefix = '';
+      $suffix = "\u{00A0}".$sym;
+    }
+  }
+  $deltaLabel ??= __('components.kpi.vs_last_month');
+  $shown = ($value < 0 ? '-' : '').$prefix.\App\Support\Fmt::number(abs($value), $decimals).$suffix;
 @endphp
 <{{ $tag }} @if ($href) href="{{ $href }}" @endif class="card kpi lift tone-{{ $tone }} {{ $alert ? 'alert' : '' }}" data-animate style="--i:{{ $i }}">
   <div class="kpi-top">
@@ -18,7 +31,7 @@
         $good = $invert ? $delta <= 0 : $delta >= 0;
         $cls = abs($delta) < 0.5 ? 'flat' : ($good ? 'up' : 'down');
       @endphp
-      <span class="delta {{ $cls }}"><x-icon :name="$delta >= 0 ? 'trending-up' : 'trending-down'" :size="13" :stroke="2.4" />{{ abs(round($delta)) }}%</span>
+      <span class="delta {{ $cls }}"><x-icon :name="$delta >= 0 ? 'trending-up' : 'trending-down'" :size="13" :stroke="2.4" />{{ \App\Support\Fmt::number(abs(round($delta))) }}%</span>
       <span class="hide-sm">{{ $deltaLabel }}</span>
     @elseif ($hint)
       <span>{{ $hint }}</span>

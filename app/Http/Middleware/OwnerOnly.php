@@ -11,7 +11,7 @@ class OwnerOnly
 {
     public function handle(Request $request, Closure $next): Response
     {
-        abort_unless($request->user()?->hasRole('owner'), 403, 'This area is for the clinic owner.');
+        abort_unless($request->user()?->hasRole('owner'), 403, __('common.owner_only'));
 
         return $next($request);
     }

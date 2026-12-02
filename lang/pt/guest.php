@@ -1,0 +1,45 @@
+<?php
+
+return [
+    'art' => [
+        'title_a' => 'Gira a tua clínica,',
+        'title_b' => 'não a papelada.',
+        'lead' => 'Consultas, fichas de pacientes, receitas e faturação num só lugar, no telemóvel ou no computador.',
+        'point1' => 'Página de marcação online para cada médico',
+        'point2' => 'Fichas de pacientes e receitas num toque',
+        'point3' => 'PDF com papel timbrado, faturas e contas claras',
+        'built_by' => 'O Doclink é desenvolvido pela',
+    ],
+    'privacy' => 'Privacidade',
+    'password' => 'Palavra-passe',
+    'show_password' => 'Mostrar palavra-passe',
+    'email_placeholder' => 'voce@suaclinica.pt',
+    'login' => [
+        'title' => 'Iniciar sessão',
+        'heading' => 'Bem-vindo de volta',
+        'sub' => 'Inicie sessão para gerir a sua clínica.',
+        'password_placeholder' => 'A sua palavra-passe',
+        'remember' => 'Manter sessão iniciada',
+        'forgot' => 'Esqueceu-se da palavra-passe?',
+        'submit' => 'Iniciar sessão',
+        'new_to' => 'Novo no Doclink?',
+        'request_demo' => 'Peça uma demonstração gratuita',
+    ],
+    'forgot' => [
+        'title' => 'Repor a palavra-passe',
+        'heading' => 'Esqueceu-se da palavra-passe?',
+        'sub' => 'Introduza o seu email e enviar-lhe-emos uma ligação para escolher uma nova.',
+        'sent_title' => 'Verifique a sua caixa de entrada.',
+        'sent_text' => 'Se existir uma conta com este email, uma ligação de reposição está a caminho.',
+        'submit' => 'Enviar ligação',
+        'back' => 'Voltar ao início de sessão',
+    ],
+    'reset' => [
+        'title' => 'Escolha uma nova palavra-passe',
+        'sub' => 'Use pelo menos 8 caracteres. Uma mistura de letras, números e símbolos é mais segura.',
+        'new_password' => 'Nova palavra-passe',
+        'confirm' => 'Confirmar nova palavra-passe',
+        'submit' => 'Guardar nova palavra-passe',
+        'done' => 'Palavra-passe atualizada. Já pode iniciar sessão.',
+    ],
+];

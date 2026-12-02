@@ -7,6 +7,7 @@ use App\Models\Doctor;
 use App\Models\Patient;
 use App\Models\PatientDocument;
 use App\Models\Visit;
+use App\Support\Fmt;
 use Axcore\CoreSaas\Pdf\InvoiceBuilder;
 use Axcore\CoreSaas\Support\Pdf;
 use Barryvdh\DomPDF\PDF as PdfInstance;
@@ -78,15 +79,15 @@ class VisitController extends Controller
         });
 
         if (($data['action'] ?? 'save') !== 'complete') {
-            return redirect()->route('visits.edit', $visit)->with('status', 'Saved');
+            return redirect()->route('visits.edit', $visit)->with('status', __('visits.flash.saved'));
         }
 
         $visit->update(['status' => 'completed', 'completed_at' => now()]);
         $visit->appointment?->update(['status' => 'completed']);
         $sent = $this->email($visit->fresh(['patient', 'doctor.organization', 'items', 'documents']));
 
-        return redirect()->route('patients.show', $visit->patient_id)->with('status', 'Visit completed')
-            ->with('status_detail', $sent ? 'The prescription was emailed to the patient.' : 'Prescription saved. Add the patient\'s email to send it.');
+        return redirect()->route('patients.show', $visit->patient_id)->with('status', __('visits.flash.completed'))
+            ->with('status_detail', $sent ? __('visits.flash.emailed_detail') : __('visits.flash.saved_detail'));
     }
 
     public function prescription(Request $request, Visit $visit): Response
@@ -98,7 +99,7 @@ class VisitController extends Controller
     {
         $sent = $this->email($visit->load(['patient', 'doctor.organization', 'items']));
 
-        return back()->with($sent ? 'status' : 'error', $sent ? 'Prescription emailed to '.$visit->patient->email : 'This patient has no email address on file.');
+        return back()->with($sent ? 'status' : 'error', $sent ? __('visits.flash.emailed', ['email' => $visit->patient->email]) : __('visits.flash.no_email'));
     }
 
     public static function buildPrescription(Visit $visit): PdfInstance
@@ -111,19 +112,27 @@ class VisitController extends Controller
         ]);
     }
 
+    /** Emails the prescription in the patient's own language (the language they booked in, else the clinic's). */
     private function email(Visit $visit): bool
     {
         if (! $visit->patient->email) {
             return false;
         }
         $org = $visit->doctor->organization;
-        $mail = ClinicMail::make($org, 'Your prescription from '.$org->name.' ('.$visit->visited_on->format('M j, Y').')',
-            '<p>Hi '.e($visit->patient->name).',</p><p>Thank you for visiting <b>'.e($visit->doctor->name).'</b> at '.e($org->name).'. Your prescription is attached as a PDF.</p>'
-            .($visit->follow_up_on ? '<p><b>Follow-up:</b> '.e($visit->follow_up_on->format('l, M j, Y')).'</p>' : '')
-            .'<p style="font-size:13px;color:#646a85">Please keep this for your records. If you feel worse or have questions, contact the clinic.</p>');
-        $mail->pdf = self::buildPrescription($visit)->output();
-        $mail->pdfName = 'prescription-'.$visit->visited_on->format('Ymd').'.pdf';
+        $visit->loadMissing('appointment');
+        $locale = Fmt::loc($visit->appointment?->locale ?: $org->locale);
 
+        $mail = Fmt::in($locale, function () use ($visit, $org, $locale) {
+            $mail = ClinicMail::make($org, __('visits.email.subject', ['org' => $org->name, 'date' => Fmt::date($visit->visited_on, $locale)]),
+                '<p>'.e(__('visits.email.hi', ['name' => $visit->patient->name])).'</p><p>'.__('visits.email.body', ['doctor' => '<b>'.e($visit->doctor->name).'</b>', 'org' => e($org->name)]).'</p>'
+                .($visit->follow_up_on ? '<p><b>'.e(__('visits.email.follow_up')).'</b> '.e(Fmt::longDate($visit->follow_up_on, $locale)).'</p>' : '')
+                .'<p style="font-size:13px;color:#646a85">'.e(__('visits.email.footer')).'</p>');
+            $mail->pdf = self::buildPrescription($visit)->output();
+            $mail->pdfName = 'prescription-'.$visit->visited_on->format('Ymd').'.pdf';
+            $mail->locale($locale);
+
+            return $mail;
+        });
         try {
             Mail::to($visit->patient->email)->sendNow($mail);
 

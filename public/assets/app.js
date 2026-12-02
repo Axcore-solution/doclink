@@ -8,6 +8,8 @@
     error: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="10"/></svg>',
     info: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>'
   };
+  var T = window.I18N || {};
+  function t(k, d) { return T[k] || d; }
   function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
 
   /* ---------- Toasts ---------- */
@@ -18,7 +20,7 @@
     el.className = 'toast ' + (type || 'info');
     el.setAttribute('role', type === 'error' ? 'alert' : 'status');
     el.innerHTML = '<div class="ti">' + (ICONS[type] || ICONS.info) + '</div><div><b>' + esc(title) + '</b>' + (message ? '<p>' + esc(message) + '</p>' : '') + '</div>' +
-      '<button class="x" type="button" aria-label="Dismiss"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button><div class="bar"></div>';
+      '<button class="x" type="button" aria-label="' + esc(t('dismiss', 'Dismiss')) + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button><div class="bar"></div>';
     stack.appendChild(el);
     var close = function () { if (el.classList.contains('out')) return; el.classList.add('out'); setTimeout(function () { el.remove(); }, 300); };
     el.querySelector('.x').addEventListener('click', close);
@@ -64,7 +66,7 @@
       var wrap = document.createElement('div');
       wrap.className = 'modal-backdrop';
       wrap.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="mi">' + ICONS.error + '</div><h3 id="mt">' + esc(opts.title) + '</h3><p>' + esc(opts.message) + '</p>' +
-        '<div class="actions"><button type="button" class="btn btn-secondary" data-no>Cancel</button><button type="button" class="btn ' + (opts.tone === 'primary' ? 'btn-primary' : 'btn-danger') + '" data-yes>' + esc(opts.confirm) + '</button></div></div>';
+        '<div class="actions"><button type="button" class="btn btn-secondary" data-no>' + esc(t('cancel', 'Cancel')) + '</button><button type="button" class="btn ' + (opts.tone === 'primary' ? 'btn-primary' : 'btn-danger') + '" data-yes>' + esc(opts.confirm) + '</button></div></div>';
       document.body.appendChild(wrap);
       var done = function (v) { wrap.remove(); resolve(v); };
       wrap.addEventListener('click', function (e) { if (e.target === wrap) done(false); });
@@ -76,7 +78,7 @@
     var form = e.target;
     if (form.dataset.confirm && form.dataset.confirmed !== '1') {
       e.preventDefault();
-      confirmModal({ title: form.dataset.confirmTitle || 'Are you sure?', message: form.dataset.confirm, confirm: form.dataset.confirmLabel || 'Confirm', tone: form.dataset.confirmTone })
+      confirmModal({ title: form.dataset.confirmTitle || t('areYouSure', 'Are you sure?'), message: form.dataset.confirm, confirm: form.dataset.confirmLabel || t('confirm', 'Confirm'), tone: form.dataset.confirmTone })
         .then(function (ok) { if (ok) { form.dataset.confirmed = '1'; if (form.requestSubmit) form.requestSubmit(); else form.submit(); } });
       return;
     }
@@ -93,10 +95,11 @@
   function countUp(el) {
     var end = parseFloat(el.dataset.count || '0'); var dec = parseInt(el.dataset.decimals || '0', 10);
     var pre = el.dataset.prefix || ''; var suf = el.dataset.suffix || '';
-    var fmt = function (v) { var neg = v < 0; v = Math.abs(v); return (neg ? '-' : '') + pre + v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf; };
-    if (reduced || end === 0) { el.textContent = fmt(end); return; }
+    var loc = T.locale || 'en-US'; var server = el.textContent;
+    var fmt = function (v) { var neg = v < 0; v = Math.abs(v); var n; try { n = v.toLocaleString(loc, { minimumFractionDigits: dec, maximumFractionDigits: dec }); } catch (e) { n = v.toFixed(dec); } return (neg ? '-' : '') + pre + n + suf; };
+    if (reduced || end === 0) { return; }
     var start = performance.now(), dur = 1100;
-    (function tick(now) { var t = Math.min(1, (now - start) / dur); var e = 1 - Math.pow(1 - t, 3); el.textContent = fmt(end * e); if (t < 1) requestAnimationFrame(tick); })(start);
+    (function tick(now) { var p = Math.min(1, (now - start) / dur); var e = 1 - Math.pow(1 - p, 3); el.textContent = p < 1 ? fmt(end * e) : server; if (p < 1) requestAnimationFrame(tick); })(start);
   }
   var counters = $$('[data-count]');
   if ('IntersectionObserver' in window) {
@@ -165,7 +168,7 @@
     canvas.addEventListener('pointermove', function (e) {
       if (!drawing) return; var p = pos(e);
       ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.quadraticCurveTo(last.x, last.y, (last.x + p.x) / 2, (last.y + p.y) / 2); ctx.lineTo(p.x, p.y); ctx.stroke();
-      last = p; if (!drawn) { drawn = true; pad.classList.add('signed'); var h = pad.querySelector('.hint'); if (h) h.textContent = 'Signed. Thank you.'; }
+      last = p; if (!drawn) { drawn = true; pad.classList.add('signed'); var h = pad.querySelector('.hint'); if (h) h.textContent = t('signed', 'Signed. Thank you.'); }
     });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { canvas.addEventListener(ev, function () { drawing = false; }); });
     var clear = pad.querySelector('[data-clear]');

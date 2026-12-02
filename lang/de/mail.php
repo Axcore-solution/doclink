@@ -1,0 +1,46 @@
+<?php
+
+return [
+    'hi' => 'Guten Tag :name,',
+    'hello' => 'Guten Tag :name,',
+    'when' => 'Wann',
+    'when_value' => ':date um :time',
+    'reason' => 'Grund',
+    'booked' => [
+        'confirmed' => 'Ihr Termin bei :clinic ist bestätigt.',
+        'button' => 'Ansehen, verschieben oder stornieren',
+        'footnote' => 'Mit der angehängten Kalenderdatei fügen Sie den Termin zu Google Kalender, Outlook oder Apple Kalender hinzu. Bitte bringen Sie diese E-Mail oder Ihre Telefonnummer zur Anmeldung mit.',
+        'subject' => 'Termin bestätigt: :datetime bei :doctor',
+    ],
+    'doctor' => [
+        'new' => 'Es wurde ein neuer Termin gebucht.',
+        'open' => 'In Doclink öffnen',
+        'subject' => 'Neuer Termin: :name, :datetime',
+    ],
+    'cancelled' => [
+        'doctor' => 'Ein Termin wurde storniert.',
+        'patient' => 'Guten Tag :name, Ihr Termin wurde storniert.',
+        'subject' => 'Termin storniert: :datetime',
+    ],
+    'reminder' => [
+        'text' => 'Eine freundliche Erinnerung an Ihren Termin morgen bei :clinic.',
+        'link' => 'Verhindert? Termin verwalten',
+        'subject' => 'Erinnerung: Termin am :datetime',
+    ],
+    'ics' => [
+        'calendar' => 'Termin',
+        'summary_online' => 'Online-Sprechstunde bei :doctor',
+        'summary_clinic' => 'Termin bei :doctor',
+        'place_online' => 'Online (die Praxis sendet Ihnen den Link)',
+        'manage' => 'Verwalten',
+        'online_prefix' => 'Online:',
+        'alarm' => 'Terminerinnerung',
+    ],
+    'reset' => [
+        'subject' => 'Doclink-Passwort zurücksetzen',
+        'line1' => 'Wir haben eine Anfrage zum Zurücksetzen des Passworts für Ihr Doclink-Konto erhalten.',
+        'action' => 'Neues Passwort festlegen',
+        'line2' => 'Dieser Link läuft in 60 Minuten ab. Wenn Sie keine Zurücksetzung angefordert haben, können Sie diese E-Mail ignorieren.',
+        'salutation' => 'Das Doclink-Team, Axcore Solutions',
+    ],
+];

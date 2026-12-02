@@ -47,8 +47,8 @@ class DoctorController extends Controller
         $doctor = Doctor::create($data + ['organization_id' => Tenant::id(), 'user_id' => $user->id, 'slug' => Doctor::uniqueSlug($data['name'])]);
         $this->savePhoto($request, $doctor);
 
-        return redirect()->route('doctors.index')->with('status', $data['name'].' added')
-            ->with('status_detail', $password ? 'Login: '.$user->email.' · temporary password: '.$password.' (share it privately, they can reset it)' : 'Your public booking page is live.');
+        return redirect()->route('doctors.index')->with('status', __('doctors.flash.added', ['name' => $data['name']]))
+            ->with('status_detail', $password ? __('doctors.flash.login_details', ['email' => $user->email, 'password' => $password]) : __('doctors.flash.page_live'));
     }
 
     public function edit(Doctor $doctor): View
@@ -65,7 +65,7 @@ class DoctorController extends Controller
         $doctor->update($data);
         $this->savePhoto($request, $doctor);
 
-        return redirect()->route('doctors.index')->with('status', 'Profile saved')->with('status_detail', 'Your public page is up to date.');
+        return redirect()->route('doctors.index')->with('status', __('doctors.flash.saved'))->with('status_detail', __('doctors.flash.saved_detail'));
     }
 
     public function destroy(Doctor $doctor): RedirectResponse
@@ -73,7 +73,7 @@ class DoctorController extends Controller
         abort_unless(auth()->user()->hasRole('owner'), 403);
         $doctor->update(['active' => ! $doctor->active]);
 
-        return back()->with('status', $doctor->active ? 'Doctor reactivated' : 'Doctor hidden from booking');
+        return back()->with('status', $doctor->active ? __('doctors.flash.reactivated') : __('doctors.flash.hidden'));
     }
 
     private function authorizeEdit(Doctor $doctor): void
