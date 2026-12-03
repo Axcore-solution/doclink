@@ -23,8 +23,8 @@ return [
     ],
     'hero' => [
         'pill' => 'Clinic management by Axcore Solutions',
-        'h1_a' => 'An online booking page for every doctor, and ',
-        'h1_b' => 'your whole clinic in one app.',
+        'h1_a' => 'Online booking for every doctor. ',
+        'h1_b' => 'Your whole clinic in one app.',
         'lead' => 'Doclink gives each doctor a public page with their photo, timings and a live booking calendar. Behind it, your team handles check-in, payments, patient files, prescriptions on letterhead and accounts. For dentists and every other speciality.',
         'btn_demo' => 'Request a Demo',
         'btn_pricing' => 'See pricing',

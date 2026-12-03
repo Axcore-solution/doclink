@@ -6,30 +6,30 @@
   <div><h1>{{ __('accounting.index.title') }}</h1><p>{{ __('accounting.index.subtitle') }} {{ $period->label() }}</p></div>
   <div class="page-actions">
     <x-export-menu dataset="ledger" :params="['period' => $period->key]" :label="__('accounting.index.export_ledger')" />
-    <a href="{{ route('accounting.report', ['period' => $period->key]) }}" class="btn btn-secondary"><x-icon name="chart" :size="17" /> {{ __('accounting.index.reports') }}</a>
+    <a href="{{ route('accounting.report', ['period' => $period->key]) }}" class="btn btn-secondary icon-phone" title="{{ __('accounting.index.reports') }}"><x-icon name="chart" :size="17" /> <span class="btn-label">{{ __('accounting.index.reports') }}</span></a>
   </div>
 </div>
 
-<div style="margin-bottom:16px" data-animate>@include('accounting.partials.period-tabs')</div>
+<div class="period-bar" data-animate>@include('accounting.partials.period-tabs')</div>
 
-<div class="grid grid-3" style="margin-bottom:18px">
+<div class="grid grid-3 kpis trio">
   <x-kpi :label="__('accounting.index.money_in')" :value="$moneyIn" :money="true" icon="trending-up" tone="green" :i="1" :hint="__('accounting.index.money_in_hint')" />
   <x-kpi :label="__('accounting.index.money_out')" :value="$moneyOut" :money="true" icon="trending-down" tone="red" :i="2" :hint="__('accounting.index.money_out_hint')" />
   <x-kpi :label="__('accounting.index.net')" :value="$moneyIn - $moneyOut" :money="true" icon="wallet" :tone="$moneyIn - $moneyOut >= 0 ? 'teal' : 'amber'" :i="3" :hint="trans_choice('accounting.index.entries', $entryCount, ['count' => \App\Support\Fmt::number($entryCount)])" />
 </div>
 
-<div class="grid grid-main">
+<div class="grid grid-main acct-grid">
   <section class="card" data-animate style="--i:4">
     <div class="card-head"><div><h3>{{ __('accounting.index.ledger') }}</h3><p>{{ __('accounting.index.newest_first') }}{{ $entryCount > 60 ? __('accounting.index.showing_latest') : '' }}</p></div></div>
     <div class="list">
       @forelse ($entries as $e)
         <div class="list-item">
           <span class="icon-chip {{ $e->type === 'in' ? 'green' : 'red' }}"><x-icon :name="$e->type === 'in' ? 'trending-up' : 'trending-down'" :size="17" /></span>
-          <div class="grow"><b>{{ $e->title }}</b><small>{{ $e->sub }} · {{ \App\Support\Fmt::date($e->date) }}</small></div>
+          <div class="grow"><b>{{ $e->title }}</b><small>{{ $e->sub }} · <span class="nowrap">{{ \App\Support\Fmt::date($e->date) }}</span></small></div>
           @if ($e->invoice)
             <a class="btn btn-ghost btn-sm btn-icon" href="{{ route('invoices.show', $e->invoice) }}" target="_blank" rel="noopener" title="{{ __('accounting.index.invoice') }}" aria-label="{{ __('accounting.index.invoice') }}"><x-icon name="receipt" :size="16" /></a>
           @endif
-          <span class="amt" style="color:{{ $e->type === 'in' ? 'var(--green-700)' : 'var(--red-600)' }}">{{ $e->type === 'in' ? '+' : '-' }}{{ $money($e->amount) }}</span>
+          <span class="amt tabular {{ $e->type === 'in' ? 'amt-in' : 'amt-out' }}">{{ $e->type === 'in' ? '+' : '-' }}{{ $money($e->amount) }}</span>
         </div>
       @empty
         <x-empty-state icon="wallet" :title="__('accounting.index.empty_title')" :text="__('accounting.index.empty_text')" />

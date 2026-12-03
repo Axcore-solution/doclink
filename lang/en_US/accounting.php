@@ -44,6 +44,7 @@ return [
         'add_expense' => 'Add expense',
     ],
     'report' => [
+        'chart_empty' => 'No income or expenses in this period.',
         'title' => 'Reports',
         'heading' => 'Profit and loss',
         'export' => 'Export report',

@@ -13,6 +13,6 @@
     <div class="field"><label class="label" for="address">{{ __('patients.edit.address') }}</label><input class="input" id="address" name="address" value="{{ old('address', $patient->address) }}"></div>
     <div class="field full"><label class="label" for="alerts">{{ __('patients.edit.alerts') }} <span class="opt">{{ __('patients.edit.alerts_hint') }}</span></label><textarea class="textarea" id="alerts" name="alerts" rows="3">{{ old('alerts', $patient->alerts) }}</textarea></div>
   </div></div>
-  <div class="form-actions"><a href="{{ route('patients.show', $patient) }}" class="btn btn-secondary">{{ __('patients.edit.cancel') }}</a><button class="btn btn-primary" type="submit"><x-icon name="check" :size="17" /> {{ __('patients.edit.save') }}</button></div>
+  <div class="form-actions sticky-actions"><a href="{{ route('patients.show', $patient) }}" class="btn btn-secondary">{{ __('patients.edit.cancel') }}</a><button class="btn btn-primary" type="submit"><x-icon name="check" :size="17" /> {{ __('patients.edit.save') }}</button></div>
 </form>
 @endsection

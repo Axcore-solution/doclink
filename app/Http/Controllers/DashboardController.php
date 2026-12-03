@@ -55,6 +55,7 @@ class DashboardController extends Controller
             'doctors' => Doctor::where('active', true)->orderBy('name')->get(),
             'recentPatients' => Patient::latest()->limit(6)->get(),
             'hasLogo' => (bool) Tenant::current()?->logoUrl(),
+            'hasAppointments' => $isOwner && Appointment::query()->exists(),
         ]);
     }
 }

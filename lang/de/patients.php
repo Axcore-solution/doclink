@@ -2,10 +2,11 @@
 
 return [
     'index' => [
+        'visits_count' => '{0} Keine Besuche|{1} :count Besuch|[2,*] :count Besuche',
         'title' => 'Patienten',
         'sub' => ':count Patientenakten. Jede Akte ist an die Telefonnummer des Patienten gebunden.',
         'book' => 'Termin buchen',
-        'search_ph' => 'Name, Telefon, E-Mail oder Patienten-ID suchen',
+        'search_ph' => 'Name, Telefon oder Patienten-ID',
         'search_aria' => 'Patienten suchen',
         'col_patient' => 'Patient',
         'col_id' => 'ID',

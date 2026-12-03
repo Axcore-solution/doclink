@@ -15,6 +15,12 @@ return [
     'book_appointment' => 'Book appointment',
     'todays_list' => 'Today\'s list',
     'setup' => [
+        'heading' => 'Get set up',
+        'progress' => ':done of :total done',
+        'dismiss' => 'Hide',
+        'step_logo' => 'Add your clinic logo',
+        'step_doctor' => 'Add a doctor',
+        'step_first' => 'Book the first appointment',
         'title' => 'Get set up in three steps',
         'logo' => '1. Add your clinic logo',
         'doctor' => '2. Add a doctor (gets a public page)',
@@ -44,6 +50,7 @@ return [
         'empty_text' => 'Bookings from your doctors\' public pages and from the front desk show up here.',
     ],
     'visits' => [
+        'empty' => 'No visits yet. Check-ins show up here month by month.',
         'title' => 'Visits per month',
         'sub' => 'Last 6 months',
         'series' => 'Visits',

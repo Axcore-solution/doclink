@@ -29,7 +29,7 @@ return [
     'main_nav' => 'Navegação principal',
     'close_menu' => 'Fechar menu',
     'open_menu' => 'Abrir menu',
-    'search_placeholder' => 'Pesquisar pacientes por nome, telefone ou ID',
+    'search_placeholder' => 'Pesquisar pacientes',
     'search_aria' => 'Pesquisar pacientes',
     'book_appointment' => 'Marcar consulta',
     'account_menu' => 'Menu da conta',
@@ -64,5 +64,12 @@ return [
         'close' => 'Fechar',
         'loading' => 'A carregar...',
         'signed' => 'Assinado. Obrigado.',
+    ],
+    'ui' => [
+        'waiting_count' => '{1} :count paciente à espera|[0,*] :count pacientes à espera',
+        'copied' => 'Link copiado',
+        'copy_failed' => 'Não foi possível copiar o link',
+        'copy_link' => 'Copiar link',
+        'open_page' => 'Abrir página',
     ],
 ];

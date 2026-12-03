@@ -7,6 +7,10 @@ return [
         'powered_by' => 'Realizzato da',
     ],
     'doctor' => [
+        'earlier' => 'Giorni precedenti',
+        'later' => 'Giorni successivi',
+        'pick_day' => 'Scegli un giorno',
+        'pick_time' => 'Scegli giorno e ora',
         'meta' => 'Prenota online un appuntamento con :doctor presso :clinic',
         'reg' => 'N. albo',
         'clinic_visit' => 'Visita in clinica',

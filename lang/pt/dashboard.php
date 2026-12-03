@@ -15,6 +15,12 @@ return [
     'book_appointment' => 'Marcar consulta',
     'todays_list' => 'Lista de hoje',
     'setup' => [
+        'heading' => 'Configure a clínica',
+        'progress' => ':done de :total concluídos',
+        'dismiss' => 'Ocultar',
+        'step_logo' => 'Adicione o logótipo da clínica',
+        'step_doctor' => 'Adicione um médico',
+        'step_first' => 'Marque a primeira consulta',
         'title' => 'Configure em três passos',
         'logo' => '1. Adicione o logótipo da clínica',
         'doctor' => '2. Adicione um médico (recebe uma página pública)',
@@ -44,6 +50,7 @@ return [
         'empty_text' => 'As marcações feitas nas páginas públicas dos médicos e na receção aparecem aqui.',
     ],
     'visits' => [
+        'empty' => 'Ainda sem consultas. Os check-ins aparecem aqui mês a mês.',
         'title' => 'Consultas por mês',
         'sub' => 'Últimos 6 meses',
         'series' => 'Consultas',

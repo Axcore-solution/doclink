@@ -29,7 +29,7 @@ return [
     'main_nav' => 'Navigazione principale',
     'close_menu' => 'Chiudi il menu',
     'open_menu' => 'Apri il menu',
-    'search_placeholder' => 'Cerca pazienti per nome, telefono o ID',
+    'search_placeholder' => 'Cerca pazienti',
     'search_aria' => 'Cerca pazienti',
     'book_appointment' => 'Prenota appuntamento',
     'account_menu' => 'Menu dell\'account',
@@ -64,5 +64,12 @@ return [
         'close' => 'Chiudi',
         'loading' => 'Caricamento...',
         'signed' => 'Firmato. Grazie.',
+    ],
+    'ui' => [
+        'waiting_count' => '{1} :count paziente in attesa|[0,*] :count pazienti in attesa',
+        'copied' => 'Link copiato',
+        'copy_failed' => 'Impossibile copiare il link',
+        'copy_link' => 'Copia link',
+        'open_page' => 'Apri pagina',
     ],
 ];

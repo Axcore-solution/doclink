@@ -1,8 +1,9 @@
 @props(['dataset', 'params' => [], 'label' => null])
 @php $label ??= __('components.export.label'); $base = ['dataset' => $dataset] + array_filter($params, fn ($v) => $v !== null && $v !== ''); @endphp
-<div class="dropdown">
-  <button type="button" class="btn btn-secondary" data-dropdown-toggle>
-    <x-icon name="download" :size="16" /> {{ $label }} <x-icon name="chevron-down" :size="15" />
+{{-- On phones the button collapses to an icon and the menu opens as a bottom sheet (app.js). --}}
+<div class="dropdown export-dd" data-sheet-title="{{ $label }}">
+  <button type="button" class="btn btn-secondary export-btn" data-dropdown-toggle title="{{ $label }}">
+    <x-icon name="download" :size="16" /> <span class="btn-label">{{ $label }}</span> <x-icon name="chevron-down" :size="15" class="chev" />
   </button>
   <div class="menu" role="menu">
     <div class="hd">{{ __('components.export.this_list') }}</div>

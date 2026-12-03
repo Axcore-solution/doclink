@@ -104,13 +104,46 @@
     a.addEventListener('mouseleave', hideRailTip); a.addEventListener('blur', hideRailTip);
   });
 
-  /* ---------- Dropdowns ---------- */
-  function closeMenus(except) { $$('.dropdown.open').forEach(function (d) { if (d !== except) { d.classList.remove('open'); var t = d.querySelector('[data-dropdown-toggle]'); if (t) t.setAttribute('aria-expanded', 'false'); } }); }
+  /* ---------- Dropdowns (popovers; on phones they open as a bottom sheet) ---------- */
+  var mqPhone = window.matchMedia('(max-width:767px)');
+  var sheet = null;
+  function closeSheet(instant) {
+    if (!sheet) return;
+    var s = sheet; sheet = null;
+    if (s.home.parentNode) { s.home.parentNode.insertBefore(s.menu, s.home); s.home.remove(); }
+    s.dd.classList.remove('open');
+    if (s.toggle) s.toggle.setAttribute('aria-expanded', 'false');
+    html.classList.remove('sheet-open');
+    if (instant || reduced) s.wrap.remove(); else { s.wrap.classList.add('out'); setTimeout(function () { s.wrap.remove(); }, 200); }
+  }
+  function openSheet(dd, toggle) {
+    closeSheet(true);
+    var m = dd.querySelector('.menu'); if (!m) return;
+    var home = document.createComment('menu');
+    m.parentNode.insertBefore(home, m);
+    var wrap = document.createElement('div'); wrap.className = 'sheet-backdrop';
+    var panel = document.createElement('div'); panel.className = 'sheet'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true');
+    var title = dd.getAttribute('data-sheet-title');
+    if (title) { var h = document.createElement('div'); h.className = 'sheet-title'; h.textContent = title; panel.appendChild(h); panel.setAttribute('aria-label', title); }
+    panel.appendChild(m); wrap.appendChild(panel); document.body.appendChild(wrap);
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) closeSheet(); });
+    dd.classList.add('open'); toggle.setAttribute('aria-expanded', 'true');
+    html.classList.add('sheet-open');
+    sheet = { wrap: wrap, menu: m, home: home, dd: dd, toggle: toggle };
+    var first = m.querySelector('[aria-checked="true"], a, button'); if (first) { try { first.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  if (mqPhone.addEventListener) mqPhone.addEventListener('change', function () { closeSheet(true); });
+  function closeMenus(except) {
+    if (sheet && (!except || sheet.dd !== except)) closeSheet();
+    $$('.dropdown.open').forEach(function (d) { if (d !== except && (!sheet || sheet.dd !== d)) { d.classList.remove('open'); var t = d.querySelector('[data-dropdown-toggle]'); if (t) t.setAttribute('aria-expanded', 'false'); } });
+  }
   $$('[data-dropdown-toggle]').forEach(function (btn) {
     btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false');
     btn.addEventListener('click', function (e) {
       e.stopPropagation();
-      var dd = btn.closest('.dropdown'); var open = !dd.classList.contains('open');
+      var dd = btn.closest('.dropdown');
+      if (mqPhone.matches) { if (sheet && sheet.dd === dd) closeSheet(); else { closeMenus(); openSheet(dd, btn); } return; }
+      var open = !dd.classList.contains('open');
       closeMenus(dd); dd.classList.toggle('open', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false');
       if (open) placeMenu(dd);
     });
@@ -202,7 +235,44 @@
     b.addEventListener('click', function () { var i = $(b.dataset.togglePassword); if (!i) return; var show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.setAttribute('aria-pressed', show ? 'true' : 'false'); b.classList.toggle('on', show); });
   });
   $$('[data-print]').forEach(function (b) { b.addEventListener('click', function () { window.print(); }); });
-  $$('[data-autosubmit]').forEach(function (el) { el.addEventListener('change', function () { el.form && el.form.submit(); }); });
+  $$('[data-autosubmit]').forEach(function (el) { el.addEventListener('change', function () { if (el.form) { var c = el.closest('.date-chip'); if (c) c.classList.add('is-busy'); el.form.submit(); } }); });
+
+  /* date chip: the whole chip opens the native date picker (the input sits invisibly on top of it) */
+  $$('[data-date-chip]').forEach(function (i) {
+    i.addEventListener('click', function () { if (typeof i.showPicker === 'function') { try { i.showPicker(); } catch (e) {} } });
+  });
+
+  /* copy a link (public booking page, calendar feed) with a toast as feedback */
+  function copyText(text) {
+    var legacy = function () { var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); return ok; };
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return legacy(); });
+    return Promise.resolve(legacy());
+  }
+  $$('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function (e) {
+      e.preventDefault();
+      var text = b.getAttribute('data-copy');
+      copyText(text).then(function (ok) { toast(ok ? 'success' : 'error', ok ? t('copied', 'Link copied') : t('copyFailed', 'Could not copy the link'), text); });
+    });
+  });
+
+  /* dashboard set-up card can be hidden (remembered per clinic in this browser) */
+  $$('[data-dismiss-setup]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var s = b.closest('[data-setup-key]'); if (!s) return;
+      lsSet(s.getAttribute('data-setup-key'), '1');
+      s.classList.add('is-leaving'); setTimeout(function () { s.hidden = true; }, reduced ? 0 : 240);
+    });
+  });
+
+  /* after a failed submit, bring the first field with an error into view (focus it on devices with a keyboard) */
+  var firstErr = $('.has-error input:not([type=hidden]), .has-error select, .has-error textarea');
+  if (firstErr) {
+    setTimeout(function () {
+      try { firstErr.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' }); } catch (e) { firstErr.scrollIntoView(); }
+      if (!window.matchMedia('(pointer:coarse)').matches) { try { firstErr.focus({ preventScroll: true }); } catch (e) {} }
+    }, 350);
+  }
 
   /* ---------- Logo dropzone ---------- */
   $$('[data-dropzone]').forEach(function (zone) {

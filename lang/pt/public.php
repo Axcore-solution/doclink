@@ -7,6 +7,10 @@ return [
         'powered_by' => 'Desenvolvido por',
     ],
     'doctor' => [
+        'earlier' => 'Dias anteriores',
+        'later' => 'Dias seguintes',
+        'pick_day' => 'Escolha um dia',
+        'pick_time' => 'Escolha o dia e a hora',
         'meta' => 'Marque online uma consulta com :doctor em :clinic',
         'reg' => 'Cédula',
         'clinic_visit' => 'Consulta presencial',

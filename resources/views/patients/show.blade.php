@@ -9,13 +9,13 @@
 @section('content')
 @php $money = fn ($v) => \App\Support\Money::format($v); @endphp
 <a href="{{ route('patients.index') }}" class="back-link"><x-icon name="arrow-left" :size="15" /> {{ __('patients.show.back') }}</a>
-<div class="page-head" data-animate>
-  <div style="display:flex;align-items:center;gap:16px"><x-avatar :name="$patient->name" size="lg" />
-    <div><h1>{{ $patient->name }}</h1><p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="code">{{ $patient->code() }}</span><span>{{ $patient->phone }}</span>@if ($patient->dob)<span>· {{ trans_choice('patients.show.years', $patient->dob->age, ['count' => $patient->dob->age]) }}</span>@endif @if ($patient->gender)<span>· {{ \Illuminate\Support\Facades\Lang::has('common.gender.'.$patient->gender) ? __('common.gender.'.$patient->gender) : ucfirst($patient->gender) }}</span>@endif</p></div></div>
+<div class="page-head person-head" data-animate>
+  <div class="person"><x-avatar :name="$patient->name" size="lg" />
+    <div class="person-text"><h1>{{ $patient->name }}</h1><p class="person-meta"><span class="code">{{ $patient->code() }}</span><span class="tabular">{{ $patient->phone }}</span>@if ($patient->dob)<span>{{ trans_choice('patients.show.years', $patient->dob->age, ['count' => $patient->dob->age]) }}</span>@endif @if ($patient->gender)<span>{{ \Illuminate\Support\Facades\Lang::has('common.gender.'.$patient->gender) ? __('common.gender.'.$patient->gender) : ucfirst($patient->gender) }}</span>@endif</p></div></div>
   <div class="page-actions">
-    @if ($openVisit)<a class="btn btn-primary" href="{{ route('visits.edit', $openVisit) }}"><x-icon name="pen" :size="17" /> {{ __('patients.show.open_consult') }}</a>@endif
-    <a href="{{ route('patients.card', $patient) }}" class="btn btn-secondary"><x-icon name="id-card" :size="17" /> {{ __('patients.show.card') }}</a>
-    <div class="dropdown"><button type="button" class="btn btn-secondary btn-icon" data-dropdown-toggle aria-label="{{ __('patients.show.more') }}"><x-icon name="more" :size="18" /></button>
+    @if ($openVisit)<a class="btn btn-primary grow-phone" href="{{ route('visits.edit', $openVisit) }}"><x-icon name="pen" :size="17" /> {{ __('patients.show.open_consult') }}</a>@endif
+    <a href="{{ route('patients.card', $patient) }}" class="btn btn-secondary icon-phone" title="{{ __('patients.show.card') }}"><x-icon name="id-card" :size="17" /> <span class="btn-label">{{ __('patients.show.card') }}</span></a>
+    <div class="dropdown" data-sheet-title="{{ $patient->name }}"><button type="button" class="btn btn-secondary btn-icon" data-dropdown-toggle aria-label="{{ __('patients.show.more') }}" title="{{ __('patients.show.more') }}"><x-icon name="more" :size="18" /></button>
       <div class="menu"><a href="{{ route('patients.edit', $patient) }}"><x-icon name="edit" :size="16" /> {{ __('patients.show.edit') }}</a>
         <a href="{{ route('appointments.create', ['name' => $patient->name, 'phone' => $patient->phone, 'email' => $patient->email]) }}"><x-icon name="calendar" :size="16" /> {{ __('patients.show.book') }}</a>
         @unless ($isDoctor)<a href="{{ route('export', ['dataset' => 'statement', 'patient' => $patient->id, 'format' => 'pdf']) }}"><x-icon name="file-text" :size="16" /> {{ __('patients.show.statement') }}</a>@endunless</div></div>
@@ -24,12 +24,12 @@
 
 @if ($patient->alerts)<div class="callout warn" data-animate style="margin-bottom:18px"><x-icon name="alert" :size="20" /><div><b>{{ __('patients.show.alerts') }}</b> {{ $patient->alerts }}</div></div>@endif
 
-<div class="grid grid-main">
+<div class="grid grid-main patient-grid">
   <div class="stack">
     @if (! $openVisit)
       <section class="card card-pad" data-animate style="--i:1">
         <h3>{{ __('patients.show.start_visit') }}</h3><p class="muted mt-1">{{ __('patients.show.start_visit_text') }}</p>
-        <form method="POST" action="{{ route('visits.store', $patient) }}" class="fields mt-4" style="grid-template-columns:1fr 1fr auto;align-items:end">@csrf
+        <form method="POST" action="{{ route('visits.store', $patient) }}" class="fields start-visit mt-4">@csrf
           <div class="field"><label class="label" for="doctor_id">{{ __('patients.show.doctor') }}</label><select class="select" id="doctor_id" name="doctor_id" required>@foreach ($doctors as $d)<option value="{{ $d->id }}">{{ $d->name }}</option>@endforeach</select></div>
           <div class="field"><label class="label" for="complaint">{{ __('patients.show.reason') }}</label><input class="input" id="complaint" name="complaint" placeholder="{{ __('patients.show.optional') }}"></div>
           <button class="btn btn-primary" type="submit">{{ __('patients.show.start') }}</button>
@@ -42,7 +42,7 @@
       <div class="card-body">
         @forelse ($patient->visits as $v)
           <div class="tl"><div class="tl-item {{ $v->isCompleted() ? '' : 'open' }}">
-            <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>{{ \App\Support\Fmt::longDate($v->visited_on) }}</b> <span class="muted">· {{ $v->doctor->name }}</span></div>
+            <div class="tl-top"><div class="tl-when"><b>{{ \App\Support\Fmt::shortLongDate($v->visited_on) }}</b> <span class="muted">· {{ $v->doctor->name }}</span></div>
               <div class="row-actions">
                 <span class="badge {{ $v->isCompleted() ? 'badge-success' : 'badge-warning' }}">{{ $v->isCompleted() ? __('patients.show.completed') : __('patients.show.in_progress') }}</span>
                 <a class="btn btn-secondary btn-sm" href="{{ route('visits.edit', $v) }}">{{ $v->isCompleted() ? __('patients.show.view') : __('patients.show.continue') }}</a>

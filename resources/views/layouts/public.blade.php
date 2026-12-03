@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>@yield('title') · {{ $org->name }}</title>
 <meta name="description" content="@yield('description', __('public.layout.description', ['clinic' => $org->name]))">
-<meta name="theme-color" content="#0a1722">
+<meta name="theme-color" content="#f3f4f9">
 @include('partials.theme-head')
 <link rel="icon" href="/assets/brand/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">

@@ -23,7 +23,7 @@ return [
     ],
     'hero' => [
         'pill' => 'Praxisverwaltung von Axcore Solutions',
-        'h1_a' => 'Eine Online-Buchungsseite für jeden Arzt und ',
+        'h1_a' => 'Online-Buchung für jeden Arzt. ',
         'h1_b' => 'Ihre ganze Praxis in einer App.',
         'lead' => 'Doclink gibt jedem Arzt eine öffentliche Seite mit Foto, Sprechzeiten und einem Live-Buchungskalender. Dahinter erledigt Ihr Team Check-in, Zahlungen, Patientenakten, Rezepte auf Briefpapier und Buchhaltung. Für Zahnärzte und jede andere Fachrichtung.',
         'btn_demo' => 'Demo anfragen',

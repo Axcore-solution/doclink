@@ -15,6 +15,12 @@ return [
     'book_appointment' => 'Prenota appuntamento',
     'todays_list' => 'Elenco di oggi',
     'setup' => [
+        'heading' => 'Configura lo studio',
+        'progress' => ':done di :total completati',
+        'dismiss' => 'Nascondi',
+        'step_logo' => 'Aggiungi il logo della clinica',
+        'step_doctor' => 'Aggiungi un medico',
+        'step_first' => 'Prenota il primo appuntamento',
         'title' => 'Configura tutto in tre passaggi',
         'logo' => '1. Aggiungi il logo della clinica',
         'doctor' => '2. Aggiungi un medico (ottiene una pagina pubblica)',
@@ -44,6 +50,7 @@ return [
         'empty_text' => 'Le prenotazioni dalle pagine pubbliche dei medici e dalla reception compaiono qui.',
     ],
     'visits' => [
+        'empty' => 'Ancora nessuna visita. I check-in compaiono qui mese per mese.',
         'title' => 'Visite al mese',
         'sub' => 'Ultimi 6 mesi',
         'series' => 'Visite',

@@ -23,8 +23,8 @@ return [
     ],
     'hero' => [
         'pill' => 'Gestão de clínicas por Axcore Solutions',
-        'h1_a' => 'Uma página de marcação online para cada médico, e ',
-        'h1_b' => 'toda a sua clínica numa só aplicação.',
+        'h1_a' => 'Marcações online para cada médico. ',
+        'h1_b' => 'Toda a sua clínica numa só aplicação.',
         'lead' => 'O Doclink dá a cada médico uma página pública com fotografia, horários e um calendário de marcações em tempo real. Nos bastidores, a sua equipa trata do check-in, dos pagamentos, das fichas de pacientes, das receitas em papel timbrado e da contabilidade. Para dentistas e todas as outras especialidades.',
         'btn_demo' => 'Pedir demonstração',
         'btn_pricing' => 'Ver preços',

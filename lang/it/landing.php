@@ -23,8 +23,8 @@ return [
     ],
     'hero' => [
         'pill' => 'Gestione dello studio medico by Axcore Solutions',
-        'h1_a' => 'Una pagina di prenotazione online per ogni medico, e ',
-        'h1_b' => 'tutto il tuo studio in un\'unica app.',
+        'h1_a' => 'Prenotazioni online per ogni medico. ',
+        'h1_b' => 'Tutto il tuo studio in un\'unica app.',
         'lead' => 'Doclink offre a ogni medico una pagina pubblica con foto, orari e un calendario di prenotazione in tempo reale. Dietro le quinte il tuo team gestisce accettazione, pagamenti, cartelle cliniche, ricette su carta intestata e contabilità. Per dentisti e ogni altra specialità.',
         'btn_demo' => 'Richiedi una demo',
         'btn_pricing' => 'Vedi i prezzi',

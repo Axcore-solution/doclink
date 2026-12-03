@@ -2,6 +2,10 @@
 
 return [
     'index' => [
+        'yesterday' => 'Gestern',
+        'view_title' => 'Anzeigen und filtern',
+        'show' => 'Anzeigen',
+        'empty_upcoming_title' => 'Keine anstehenden Termine',
         'title' => 'Termine',
         'sub_upcoming' => 'Heute und alle kommenden Termine',
         'today_date' => 'Heute, :date',

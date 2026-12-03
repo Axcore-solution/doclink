@@ -15,6 +15,12 @@ return [
     'book_appointment' => 'Termin buchen',
     'todays_list' => 'Heutige Liste',
     'setup' => [
+        'heading' => 'Startklar machen',
+        'progress' => ':done von :total erledigt',
+        'dismiss' => 'Ausblenden',
+        'step_logo' => 'Klinik-Logo hinzufügen',
+        'step_doctor' => 'Arzt hinzufügen',
+        'step_first' => 'Ersten Termin buchen',
         'title' => 'In drei Schritten startklar',
         'logo' => '1. Klinik-Logo hinzufügen',
         'doctor' => '2. Arzt hinzufügen (erhält eine öffentliche Seite)',
@@ -44,6 +50,7 @@ return [
         'empty_text' => 'Buchungen von den öffentlichen Seiten Ihrer Ärzte und vom Empfang erscheinen hier.',
     ],
     'visits' => [
+        'empty' => 'Noch keine Besuche. Check-ins erscheinen hier Monat für Monat.',
         'title' => 'Besuche pro Monat',
         'sub' => 'Letzte 6 Monate',
         'series' => 'Besuche',

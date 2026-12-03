@@ -6,16 +6,16 @@
   $defaultFee = old('amount', \App\Support\Fmt::raw($a->fee()));
 @endphp
 <a href="{{ route('appointments.index', ['date' => $a->starts_at->toDateString()]) }}" class="back-link"><x-icon name="arrow-left" :size="15" /> {{ __('appointments.checkin.back') }}</a>
-<div class="page-head" data-animate><div><h1>{{ __('appointments.checkin.heading') }}</h1><p>{{ $a->name }} · {{ \App\Support\Fmt::weekday($a->starts_at) }}, {{ \App\Support\Fmt::dayMonth($a->starts_at) }}, {{ \App\Support\Fmt::time($a->starts_at) }} · {{ $a->doctor->name }}</p></div></div>
+<div class="page-head" data-animate><div><h1>{{ __('appointments.checkin.heading') }}</h1><p><b>{{ $a->name }}</b> · {{ \App\Support\Fmt::weekday($a->starts_at) }}, {{ \App\Support\Fmt::dayMonth($a->starts_at) }}, <span class="tabular">{{ \App\Support\Fmt::time($a->starts_at) }}</span> · {{ $a->doctor->name }}</p></div></div>
 
-<div class="grid grid-main">
+<div class="grid grid-main checkin-grid">
   <form method="POST" action="{{ route('appointments.checkin.store', $a) }}" class="card" data-animate style="--i:1" novalidate id="pay">
     @csrf
     <div class="form-section">
       <h3>{{ __('appointments.checkin.section_patient') }}</h3>
       <div class="fields">
-        <div class="field @error('name') has-error @enderror"><label class="label" for="name">{{ __('appointments.checkin.name') }}</label><input class="input" id="name" name="name" value="{{ old('name', $existing?->name ?? $a->name) }}" required>@error('name')<span class="error">{{ $message }}</span>@enderror</div>
-        <div class="field @error('email') has-error @enderror"><label class="label" for="email">{{ __('appointments.checkin.email') }} <span class="opt">{{ __('appointments.checkin.email_hint') }}</span></label><input class="input" id="email" type="email" name="email" value="{{ old('email', $existing?->email ?? $a->email) }}">@error('email')<span class="error">{{ $message }}</span>@enderror</div>
+        <div class="field @error('name') has-error @enderror"><label class="label" for="name">{{ __('appointments.checkin.name') }}</label><input class="input" id="name" name="name" value="{{ old('name', $existing?->name ?? $a->name) }}" required autocomplete="off" autocapitalize="words">@error('name')<span class="error">{{ $message }}</span>@enderror</div>
+        <div class="field @error('email') has-error @enderror"><label class="label" for="email">{{ __('appointments.checkin.email') }} <span class="opt">{{ __('appointments.checkin.email_hint') }}</span></label><input class="input" id="email" type="email" inputmode="email" name="email" value="{{ old('email', $existing?->email ?? $a->email) }}" autocomplete="off" autocapitalize="off">@error('email')<span class="error">{{ $message }}</span>@enderror</div>
       </div>
     </div>
     <div class="form-section">
@@ -37,10 +37,10 @@
           <select class="select" id="waived_reason" name="waived_reason"><option value="">{{ __('appointments.checkin.waive_choose') }}</option>@foreach (\App\Models\Payment::waiveLabels() as $k => $l)<option value="{{ $k }}" @selected(old('waived_reason') === $k)>{{ $l }}</option>@endforeach</select>@error('waived_reason')<span class="error">{{ $message }}</span>@enderror</div>
       </div>
     </div>
-    <div class="form-actions"><a href="{{ route('appointments.index') }}" class="btn btn-secondary">{{ __('appointments.checkin.back_btn') }}</a><button type="submit" class="btn btn-primary"><x-icon name="check" :size="17" /> {{ __('appointments.checkin.submit') }}</button></div>
+    <div class="form-actions sticky-actions"><a href="{{ route('appointments.index', ['date' => $a->starts_at->toDateString()]) }}" class="btn btn-secondary">{{ __('appointments.checkin.back_btn') }}</a><button type="submit" class="btn btn-primary"><x-icon name="check" :size="17" /> {{ __('appointments.checkin.submit') }}</button></div>
   </form>
 
-  <aside class="stack" data-animate style="--i:2">
+  <aside class="stack checkin-aside" data-animate style="--i:2">
     <section class="card card-pad">
       @if ($existing)
         <span class="badge badge-success">{{ __('appointments.checkin.existing') }}</span>

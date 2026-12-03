@@ -44,6 +44,7 @@ return [
         'add_expense' => 'Adicionar despesa',
     ],
     'report' => [
+        'chart_empty' => 'Sem receitas nem despesas neste período.',
         'title' => 'Relatórios',
         'heading' => 'Lucros e perdas',
         'export' => 'Exportar relatório',

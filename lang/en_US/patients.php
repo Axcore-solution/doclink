@@ -2,10 +2,11 @@
 
 return [
     'index' => [
+        'visits_count' => '{0} No visits|{1} :count visit|[2,*] :count visits',
         'title' => 'Patients',
         'sub' => ':count patient files. Each file is tied to the patient\'s phone number.',
         'book' => 'Book appointment',
-        'search_ph' => 'Search name, phone, email or patient ID',
+        'search_ph' => 'Name, phone or patient ID',
         'search_aria' => 'Search patients',
         'col_patient' => 'Patient',
         'col_id' => 'ID',

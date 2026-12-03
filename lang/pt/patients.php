@@ -2,10 +2,11 @@
 
 return [
     'index' => [
+        'visits_count' => '{0} Sem consultas|{1} :count consulta|[2,*] :count consultas',
         'title' => 'Pacientes',
         'sub' => ':count fichas de pacientes. Cada ficha está associada ao número de telefone do paciente.',
         'book' => 'Marcar consulta',
-        'search_ph' => 'Pesquisar por nome, telefone, email ou ID do paciente',
+        'search_ph' => 'Nome, telefone ou ID do paciente',
         'search_aria' => 'Pesquisar pacientes',
         'col_patient' => 'Paciente',
         'col_id' => 'ID',

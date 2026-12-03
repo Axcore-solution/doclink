@@ -7,6 +7,10 @@ return [
         'powered_by' => 'Powered by',
     ],
     'doctor' => [
+        'earlier' => 'Earlier days',
+        'later' => 'Later days',
+        'pick_day' => 'Pick a day',
+        'pick_time' => 'Pick a day and time',
         'meta' => 'Book an appointment online with :doctor at :clinic',
         'reg' => 'Reg.',
         'clinic_visit' => 'Clinic visit',

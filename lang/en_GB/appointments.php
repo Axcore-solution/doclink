@@ -2,6 +2,10 @@
 
 return [
     'index' => [
+        'yesterday' => 'Yesterday',
+        'view_title' => 'Show and filter',
+        'show' => 'Show',
+        'empty_upcoming_title' => 'No upcoming appointments',
         'title' => 'Appointments',
         'sub_upcoming' => 'Today and all upcoming appointments',
         'today_date' => 'Today, :date',

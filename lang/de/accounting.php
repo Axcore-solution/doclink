@@ -44,6 +44,7 @@ return [
         'add_expense' => 'Ausgabe hinzufügen',
     ],
     'report' => [
+        'chart_empty' => 'Keine Einnahmen oder Ausgaben in diesem Zeitraum.',
         'title' => 'Berichte',
         'heading' => 'Gewinn und Verlust',
         'export' => 'Bericht exportieren',

@@ -44,6 +44,7 @@ return [
         'add_expense' => 'Aggiungi spesa',
     ],
     'report' => [
+        'chart_empty' => 'Nessuna entrata o spesa in questo periodo.',
         'title' => 'Report',
         'heading' => 'Conto economico',
         'export' => 'Esporta report',

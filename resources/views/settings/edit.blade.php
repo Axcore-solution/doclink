@@ -7,7 +7,7 @@
   <div><h1>{{ __('settings.title') }}</h1><p>{{ __('settings.subtitle') }}</p></div>
 </div>
 
-<div class="grid grid-main">
+<div class="grid grid-main settings-grid">
   <form method="POST" action="{{ route('settings.update') }}" enctype="multipart/form-data" class="card" data-animate style="--i:1" novalidate>
     @csrf @method('PUT')
     <div class="form-section">
@@ -62,7 +62,7 @@
         </div>
         <div class="field">
           <label class="label" for="phone">{{ __('settings.phone') }}</label>
-          <input class="input" id="phone" type="tel" name="phone" value="{{ old('phone', $organization->phone) }}">
+          <input class="input" id="phone" type="tel" inputmode="tel" name="phone" value="{{ old('phone', $organization->phone) }}">
         </div>
         <div class="field full">
           <label class="label" for="address">{{ __('settings.address') }}</label>
@@ -94,7 +94,7 @@
         </div>
       </div>
     </div>
-    <div class="form-actions">
+    <div class="form-actions sticky-actions">
       <button type="submit" class="btn btn-primary"><x-icon name="check" :size="17" /> {{ __('settings.save') }}</button>
     </div>
   </form>

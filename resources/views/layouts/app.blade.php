@@ -5,7 +5,7 @@
     [__('app.nav.clinic'), array_values(array_filter([
       ['dashboard', __('app.nav.dashboard'), 'dashboard', 'dashboard'],
       ['appointments.index', __('app.nav.appointments'), 'calendar', 'appointments.*'],
-      ['patients.index', __('app.nav.patients'), 'users', 'patients.*'],
+      ['patients.index', __('app.nav.patients'), 'users', ['patients.*', 'visits.*']],
       $isDoctorLogin ? null : ['doctors.index', __('app.nav.doctors'), 'user-check', 'doctors.*'],
       $myDoctor ? [['doctors.edit', $myDoctor], __('app.nav.my_profile'), 'user-check', 'doctors.*'] : null,
     ]))],
@@ -20,6 +20,13 @@
       ['billing.index', __('app.nav.billing'), 'credit-card', 'billing.*'],
     ]];
   }
+  // the top bar shows where you are (the section), never a long page title that would have to be cut off
+  $section = null;
+  foreach ($nav as [, $items]) {
+    foreach ($items as [$route, $label, , $pattern]) {
+      if (! $section && request()->routeIs(...(array) $pattern)) { $section = [$label, is_array($route) ? route(...$route) : route($route)]; }
+    }
+  }
   $flash = [];
   if (session('status')) $flash[] = ['type' => 'success', 'title' => session('status'), 'message' => session('status_detail')];
   if (session('error')) $flash[] = ['type' => 'error', 'title' => session('error'), 'message' => null];
@@ -32,6 +39,7 @@
   $roleKey = auth()->user()->getRoleNames()->first() ?? 'staff';
   $roleLabel = \Illuminate\Support\Facades\Lang::has('app.role.'.$roleKey) ? __('app.role.'.$roleKey) : ucfirst($roleKey);
   $htmlLang = \Axcore\CoreSaas\Support\Locales::htmlLang();
+  $curLocale = \Axcore\CoreSaas\Support\Locales::current();
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $htmlLang }}">
@@ -39,7 +47,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#08161f">
+<meta name="theme-color" content="#f3f4f9">
 @include('partials.theme-head', ['sidebar' => true])
 <title>@yield('title', __('app.nav.dashboard')) · Doclink</title>
 <link rel="icon" href="/assets/brand/favicon.ico" sizes="any">
@@ -64,11 +72,12 @@
       <div class="nav-group">
         <div class="nav-label">{{ $group }}</div>
         @foreach ($items as [$route, $label, $icon, $pattern])
-          <a href="{{ is_array($route) ? route(...$route) : route($route) }}" class="nav-link {{ request()->routeIs($pattern) ? 'active' : '' }}" @if (request()->routeIs($pattern)) aria-current="page" @endif>
+          @php $active = request()->routeIs(...(array) $pattern); @endphp
+          <a href="{{ is_array($route) ? route(...$route) : route($route) }}" class="nav-link {{ $active ? 'active' : '' }}" @if ($active) aria-current="page" @endif>
             <x-icon :name="$icon" :size="19" />
             <span>{{ $label }}</span>
             @if ($route === 'appointments.index' && $overdueCount > 0)
-              <span class="nav-count">{{ $overdueCount }}</span>
+              <span class="nav-count" title="{{ trans_choice('app.ui.waiting_count', $overdueCount, ['count' => $overdueCount]) }}">{{ $overdueCount }}</span>
             @endif
           </a>
         @endforeach
@@ -97,35 +106,50 @@
   <div class="main">
     <header class="topbar">
       <button class="btn btn-ghost btn-icon menu-btn" type="button" data-drawer-toggle aria-label="{{ __('app.open_menu') }}" aria-controls="sidebar" aria-expanded="false"><x-icon name="menu" :size="22" /></button>
-      <a class="mobile-brand" href="{{ route('dashboard') }}" aria-label="{{ __('app.home_aria') }}"><img src="/assets/brand/icon-192.png" alt="" style="border-radius:9px"></a>
+      <a class="mobile-brand" href="{{ route('dashboard') }}" aria-label="{{ __('app.home_aria') }}"><img class="brand-on-light" src="/assets/brand/doclink-logo.png" alt="Doclink" width="98" height="32"><img class="brand-on-dark" src="/assets/brand/doclink-logo-white.png" alt="" width="98" height="32"></a>
       <div class="crumbs">
         <small>{{ $org?->name }}</small>
-        <strong>@yield('title', __('app.nav.dashboard'))</strong>
+        @if ($section)
+          <a href="{{ $section[1] }}"><strong>{{ $section[0] }}</strong></a>
+        @else
+          <strong>@yield('title', __('app.nav.dashboard'))</strong>
+        @endif
       </div>
 
       <form class="topbar-search" action="{{ route('patients.index') }}" method="GET" role="search">
         <x-icon name="search" :size="17" />
-        <input type="search" name="q" placeholder="{{ __('app.search_placeholder') }}" value="{{ request()->routeIs('patients.index') ? request('q') : '' }}" aria-label="{{ __('app.search_aria') }}">
+        <input type="search" name="q" placeholder="{{ __('app.search_placeholder') }}" value="{{ request()->routeIs('patients.index') ? request('q') : '' }}" aria-label="{{ __('app.search_aria') }}" enterkeyhint="search" autocomplete="off">
         <kbd>/</kbd>
       </form>
 
       <div class="topbar-actions">
-        <a href="{{ route('appointments.create') }}" class="btn btn-primary enroll-btn"><x-icon name="calendar" :size="17" /> {{ __('app.book_appointment') }}</a>
-        <x-lang-switch mode="portal" />
-        <x-theme-toggle />
-        <div class="dropdown">
+        <a href="{{ route('appointments.create') }}" class="btn btn-primary enroll-btn" title="{{ __('app.book_appointment') }}"><x-icon name="plus" :size="18" :stroke="2.4" /> <span>{{ __('app.book_appointment') }}</span></a>
+        <x-lang-switch mode="portal" class="tb-lang" />
+        <x-theme-toggle class="tb-theme" />
+        <div class="dropdown acct">
           <button type="button" class="avatar-btn" data-dropdown-toggle aria-label="{{ __('app.account_menu') }}">
             <x-avatar :name="auth()->user()->name" />
             <span class="avatar-meta"><b>{{ \Illuminate\Support\Str::limit(auth()->user()->name, 22) }}</b><small>{{ $roleLabel }}</small></span>
             <x-icon name="chevron-down" :size="16" class="faint" />
           </button>
-          <div class="menu" role="menu">
-            <div class="hd">{{ auth()->user()->email }}</div>
+          <div class="menu acct-menu" role="menu">
+            <div class="acct-head">
+              <x-avatar :name="auth()->user()->name" />
+              <span><b>{{ auth()->user()->name }}</b><small>{{ auth()->user()->email }}</small><small>{{ $roleLabel }} · {{ $org?->name }}</small></span>
+            </div>
             @if ($myDoctor)
               <a href="{{ route('doctors.edit', $myDoctor) }}" role="menuitem"><x-icon name="user-check" :size="17" /> {{ __('app.nav.my_profile') }}</a>
             @endif
             <div class="hd">{{ __('app.theme.label') }}</div>
             <x-theme-menu />
+            <div class="phone-only">
+              <div class="hd">{{ __('common.language') }}</div>
+              <div class="lang-chips" role="group" aria-label="{{ __('common.language') }}">
+                @foreach (\Axcore\CoreSaas\Support\Locales::ALL as $code => $row)
+                  <a role="menuitem" href="{{ route('ui.lang', $code) }}" hreflang="{{ $row[2] }}" lang="{{ $row[2] }}" title="{{ $row[0] }}" @if ($code === $curLocale) aria-current="true" class="on" @endif>{{ $row[1] }}</a>
+                @endforeach
+              </div>
+            </div>
             <div class="sep"></div>
             @if (auth()->user()->hasRole('owner'))
               <a href="{{ route('settings.edit') }}" role="menuitem"><x-icon name="building" :size="17" /> {{ __('app.nav.clinic_profile') }}</a>
@@ -154,19 +178,19 @@
 </div>
 
 <nav class="bottom-nav" aria-label="{{ __('app.quick_nav') }}">
-  <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}"><x-icon name="dashboard" :size="21" />{{ __('app.home') }}</a>
-  <a href="{{ route('patients.index') }}" class="{{ request()->routeIs('patients.*') ? 'active' : '' }}"><x-icon name="users" :size="21" />{{ __('app.nav.patients') }}</a>
-  <a href="{{ route('appointments.create') }}" aria-label="{{ __('app.book_appointment') }}"><span class="fab"><x-icon name="plus" :size="24" :stroke="2.4" /></span></a>
-  <a href="{{ route('appointments.index') }}" class="{{ request()->routeIs('appointments.index') ? 'active' : '' }}">
-    <x-icon name="calendar" :size="21" />{{ __('app.today') }}
-    @if ($overdueCount > 0)<span class="badge-dot"></span>@endif
+  <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif><x-icon name="dashboard" :size="21" /><span>{{ __('app.home') }}</span></a>
+  <a href="{{ route('patients.index') }}" class="{{ request()->routeIs('patients.*', 'visits.*') ? 'active' : '' }}" @if (request()->routeIs('patients.*', 'visits.*')) aria-current="page" @endif><x-icon name="users" :size="21" /><span>{{ __('app.nav.patients') }}</span></a>
+  <a href="{{ route('appointments.create') }}" class="fab-link" aria-label="{{ __('app.book_appointment') }}"><span class="fab"><x-icon name="plus" :size="24" :stroke="2.4" /></span></a>
+  <a href="{{ route('appointments.index') }}" class="{{ request()->routeIs('appointments.index') ? 'active' : '' }}" @if (request()->routeIs('appointments.index')) aria-current="page" @endif>
+    <x-icon name="calendar" :size="21" /><span>{{ __('app.today') }}</span>
+    @if ($overdueCount > 0)<span class="badge-dot" aria-hidden="true"></span>@endif
   </a>
-  <button type="button" data-drawer-toggle><x-icon name="menu" :size="21" />{{ __('app.more') }}</button>
+  <button type="button" data-drawer-toggle><x-icon name="menu" :size="21" /><span>{{ __('app.more') }}</span></button>
 </nav>
 
 <div class="toasts" aria-live="polite"></div>
 <script type="application/json" id="flash-data">@json($flash)</script>
-@php $i18n = ['locale' => $htmlLang, 'dismiss' => __('app.js.dismiss'), 'cancel' => __('app.js.cancel'), 'confirm' => __('app.js.confirm'), 'areYouSure' => __('app.js.are_you_sure'), 'close' => __('app.js.close'), 'loading' => __('app.js.loading'), 'signed' => __('app.js.signed'), 'openMenu' => __('app.open_menu'), 'closeMenu' => __('app.close_menu'), 'collapseMenu' => __('app.collapse_menu'), 'expandMenu' => __('app.expand_menu')]; @endphp
+@php $i18n = ['locale' => $htmlLang, 'dismiss' => __('app.js.dismiss'), 'cancel' => __('app.js.cancel'), 'confirm' => __('app.js.confirm'), 'areYouSure' => __('app.js.are_you_sure'), 'close' => __('app.js.close'), 'loading' => __('app.js.loading'), 'signed' => __('app.js.signed'), 'openMenu' => __('app.open_menu'), 'closeMenu' => __('app.close_menu'), 'collapseMenu' => __('app.collapse_menu'), 'expandMenu' => __('app.expand_menu'), 'copied' => __('app.ui.copied'), 'copyFailed' => __('app.ui.copy_failed')]; @endphp
 <script>window.I18N = @json($i18n);</script>
 <script src="/assets/app.js?v={{ $assetVersion }}" defer></script>
 @stack('scripts')

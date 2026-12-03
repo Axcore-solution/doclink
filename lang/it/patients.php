@@ -2,10 +2,11 @@
 
 return [
     'index' => [
+        'visits_count' => '{0} Nessuna visita|{1} :count visita|[2,*] :count visite',
         'title' => 'Pazienti',
         'sub' => ':count cartelle cliniche. Ogni cartella è legata al numero di telefono del paziente.',
         'book' => 'Prenota appuntamento',
-        'search_ph' => 'Cerca per nome, telefono, email o ID paziente',
+        'search_ph' => 'Nome, telefono o ID paziente',
         'search_aria' => 'Cerca pazienti',
         'col_patient' => 'Paziente',
         'col_id' => 'ID',

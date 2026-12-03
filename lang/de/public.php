@@ -7,6 +7,10 @@ return [
         'powered_by' => 'Betrieben von',
     ],
     'doctor' => [
+        'earlier' => 'Frühere Tage',
+        'later' => 'Spätere Tage',
+        'pick_day' => 'Tag wählen',
+        'pick_time' => 'Tag und Uhrzeit wählen',
         'meta' => 'Buchen Sie online einen Termin bei :doctor in :clinic',
         'reg' => 'Reg.-Nr.',
         'clinic_visit' => 'Praxisbesuch',

@@ -2,6 +2,10 @@
 
 return [
     'index' => [
+        'yesterday' => 'Ontem',
+        'view_title' => 'Mostrar e filtrar',
+        'show' => 'Mostrar',
+        'empty_upcoming_title' => 'Sem consultas agendadas',
         'title' => 'Consultas',
         'sub_upcoming' => 'Hoje e todas as próximas consultas',
         'today_date' => 'Hoje, :date',

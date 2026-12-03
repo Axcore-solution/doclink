@@ -125,14 +125,14 @@ body{overflow-wrap:break-word;hyphens:auto}
 .hero-grid{position:relative;display:grid;gap:44px;align-items:center}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-size:13px;font-weight:500;color:rgba(255,255,255,.88)}
 .pill i{width:7px;height:7px;border-radius:50%;background:#4fe6d0;box-shadow:0 0 10px #4fe6d0}
-.hero h1{color:#fff;font-size:clamp(32px,6vw,54px);margin:20px 0 18px}
+.hero h1{color:#fff;font-size:clamp(31px,4.7vw,50px);line-height:1.1;letter-spacing:-.025em;margin:20px 0 18px;text-wrap:balance;max-width:640px}
 .hero h1 span{background:linear-gradient(90deg,#4fe6d0,#6bbcf3);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero .lead{font-size:18px;color:rgba(255,255,255,.72);max-width:560px}
 .hero-btns{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 20px}
 .hero-note{display:flex;gap:10px;font-size:13.5px;color:rgba(255,255,255,.62);max-width:520px}
 .ticks{display:flex;gap:10px 22px;flex-wrap:wrap;margin-top:22px;font-size:13.5px;color:rgba(255,255,255,.8)}
 .ticks span:before{content:"\2713";color:#4fe6d0;font-weight:700;margin-right:7px}
-@media (min-width:980px){.hero{padding:84px 0 110px}.hero-grid{grid-template-columns:1.02fr 1fr}}
+@media (min-width:980px){.hero{padding:84px 0 110px}.hero-grid{grid-template-columns:1.18fr .82fr}}
 /* phone mock */
 .stage{position:relative;display:flex;justify-content:center;perspective:1200px}
 .phone{width:min(330px,100%);background:var(--card);border-radius:30px;padding:10px;box-shadow:0 40px 80px -30px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.1);transform:rotateY(-8deg) rotateX(3deg);animation:tilt 8s ease-in-out infinite}
@@ -168,7 +168,7 @@ section{padding:78px 0}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
 .eyebrow:before{content:"";width:22px;height:2px;background:var(--accent)}
 .sh{max-width:700px;margin:0 auto 44px;text-align:center}.sh .eyebrow{margin-bottom:12px}
-h2{font-size:clamp(26px,4.4vw,40px)}
+h2{font-size:clamp(26px,4.4vw,40px);text-wrap:balance}
 .sh p{margin-top:14px;color:var(--ink-5);font-size:17px}
 .split{display:grid;gap:40px;align-items:center}
 @media (min-width:900px){.split{grid-template-columns:1fr 1fr}}

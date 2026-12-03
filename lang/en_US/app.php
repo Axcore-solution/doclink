@@ -29,7 +29,7 @@ return [
     'main_nav' => 'Main navigation',
     'close_menu' => 'Close menu',
     'open_menu' => 'Open menu',
-    'search_placeholder' => 'Search patients by name, phone or ID',
+    'search_placeholder' => 'Search patients',
     'search_aria' => 'Search patients',
     'book_appointment' => 'Book appointment',
     'account_menu' => 'Account menu',
@@ -64,5 +64,12 @@ return [
         'close' => 'Close',
         'loading' => 'Loading...',
         'signed' => 'Signed. Thank you.',
+    ],
+    'ui' => [
+        'waiting_count' => '{1} :count patient waiting|[0,*] :count patients waiting',
+        'copied' => 'Link copied',
+        'copy_failed' => 'Could not copy the link',
+        'copy_link' => 'Copy link',
+        'open_page' => 'Open page',
     ],
 ];
