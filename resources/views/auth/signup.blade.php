@@ -35,7 +35,7 @@
     <div class="field {{ $err('name') }}">
       <label class="label" for="name">{{ __('guest.signup.your_name') }}</label>
       <div class="input-group">
-        <span class="lead">{!! $ico('user', 17) !!}</span>
+        <span class="lead">{!! $ico('id-card', 17) !!}</span>
         <input class="input" id="name" type="text" name="name" value="{{ old('name') }}" maxlength="120" autocomplete="name" required placeholder="{{ __('guest.signup.name_placeholder') }}">
       </div>
       @error('name')<span class="error">{{ $message }}</span>@enderror
