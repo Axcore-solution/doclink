@@ -674,9 +674,9 @@ html[data-theme="dark"] .theme-btn .i-sun{display:block}html[data-theme="dark"] 
 .credentials{display:grid;gap:6px;margin-top:8px;font-size:14px}
 .credentials code{font:600 14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:4px 8px;user-select:all;word-break:break-all}
 .sb-note{font-size:12.5px;color:var(--ink-400)}
-.login-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--ink-500)}
+.login-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--ink-500);min-width:0;overflow-wrap:anywhere}.login-line > *{min-width:0}
 .inline-form{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
-.inline-form .input{flex:1;min-width:180px}
+.inline-form .input{flex:1;min-width:min(180px,100%)}
 [hidden]{display:none !important}
 @media (max-width:480px){.topbar{padding:0 12px;gap:8px}.topbar .lang-btn > span,.topbar .lang-btn > svg:last-child,.avatar-btn > svg:last-child{display:none}.topbar .lang-btn{width:44px;padding:0}.crumbs{min-width:0;flex:1 1 auto}.crumbs small{display:none}.topbar-actions{gap:4px;flex:none}}
 @media (pointer:coarse),(max-width:1179px){.auth-card .row a,.auth-card .alt a,.auth-foot a,.app-footer a{display:inline-flex;align-items:center;min-height:44px}}
