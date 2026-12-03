@@ -1100,3 +1100,9 @@ html[data-theme="dark"] .choice input:checked + .box .choice-ic{background:var(-
 }
 .bottom-nav a > span,.bottom-nav button > span{max-width:100%;white-space:nowrap}
 @media (pointer:coarse),(max-width:1179px){.date-chip{height:44px}.doctor-filter .select{height:44px}.setup-step{min-height:48px}}
+/* small tablets: the top bar keeps room for search (book + language collapse to icons) */
+@media (min-width:768px) and (max-width:1023px){
+  .topbar .enroll-btn{width:44px;padding:0}.topbar .enroll-btn span{display:none}
+  .topbar .tb-lang .lang-btn{width:44px;padding:0}.topbar .tb-lang .lang-btn > span,.topbar .tb-lang .lang-btn > svg:last-child{display:none}
+  .topbar-actions{gap:6px}
+}

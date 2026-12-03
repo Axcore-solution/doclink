@@ -78,7 +78,7 @@
       @if ($doctor->languages)<span class="chip"><x-icon name="users" :size="15" /> {{ $doctor->languages }}</span>@endif
       @if ($doctor->registration_no)<span class="chip"><x-icon name="shield" :size="15" /> {{ __('public.doctor.reg') }} {{ $doctor->registration_no }}</span>@endif
       @if ($doctor->accepts_clinic)<span class="chip"><x-icon name="building" :size="15" /> {{ __('public.doctor.clinic_visit') }} {{ $doctor->fee_cents ? \App\Support\Money::format($doctor->fee()) : '' }}</span>@endif
-      @if ($doctor->accepts_online)<span class="chip"><x-icon name="eye" :size="15" /> {{ __('public.doctor.online') }} {{ $doctor->online_fee_cents ? \App\Support\Money::format($doctor->onlineFee()) : '' }}</span>@endif
+      @if ($doctor->accepts_online)<span class="chip"><x-icon name="video" :size="15" /> {{ __('public.doctor.online') }} {{ $doctor->online_fee_cents ? \App\Support\Money::format($doctor->onlineFee()) : '' }}</span>@endif
     </div>
   </div>
 </section>
