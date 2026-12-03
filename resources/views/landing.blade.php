@@ -79,7 +79,7 @@ p{margin:0}a{color:inherit;text-decoration:none}img{display:block;max-width:100%
 .nav a:hover{color:#fff;background:rgba(255,255,255,.07)}
 .hdr-cta{display:flex;gap:8px;align-items:center}
 .hdr-cta .btn{height:44px;padding:0 16px;font-size:14px}
-.burger,.tbtn{width:44px;height:44px;border-radius:11px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#fff;display:inline-grid;place-items:center;cursor:pointer}
+.burger,.tbtn{flex:none;width:44px;height:44px;border-radius:11px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#fff;display:inline-grid;place-items:center;cursor:pointer}
 .tbtn .i-sun{display:none}html[data-theme="dark"] .tbtn .i-sun{display:block}html[data-theme="dark"] .tbtn .i-moon{display:none}
 .tbtn:hover{background:rgba(255,255,255,.08)}
 .mnav{display:none;flex-direction:column;gap:2px;padding:10px 20px 18px;background:var(--navy);border-bottom:1px solid rgba(255,255,255,.08)}
@@ -222,7 +222,7 @@ details p{padding:0 22px 20px;color:var(--ink-5);font-size:15px}
 .form button{width:100%;margin-top:18px}
 footer{background:#050f16;color:rgba(255,255,255,.62);padding:48px 0 30px;font-size:14px}
 .fgrid2{display:grid;gap:28px}@media (min-width:760px){.fgrid2{grid-template-columns:1.4fr 1fr 1fr}}
-footer img.logo{width:168px;max-width:100%;height:auto;aspect-ratio:960/313;margin:-8px 0 6px -4px}
+footer img.logo{width:168px;max-width:100%;height:auto;aspect-ratio:960/313;margin:-8px 0 6px -1px}
 footer h4{color:#fff;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px;font-family:'Inter'}
 footer a:hover{color:#fff}footer li{margin-bottom:2px;list-style:none}footer li a{display:inline-flex;align-items:center;min-height:44px}.copy a{display:inline-flex;align-items:center;min-height:44px}footer ul{padding:0;margin:0}
 .by{display:flex;align-items:center;gap:9px;margin-top:16px;min-height:44px;color:rgba(255,255,255,.8)}.by img{height:22px;width:22px;margin:0}

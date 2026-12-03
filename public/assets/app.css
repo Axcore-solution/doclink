@@ -678,6 +678,7 @@ html[data-theme="dark"] .theme-btn .i-sun{display:block}html[data-theme="dark"] 
 .inline-form{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
 .inline-form .input{flex:1;min-width:180px}
 [hidden]{display:none !important}
+@media (max-width:480px){.topbar{padding:0 12px;gap:8px}.topbar .lang-btn > span,.topbar .lang-btn > svg:last-child,.avatar-btn > svg:last-child{display:none}.topbar .lang-btn{width:44px;padding:0}.crumbs{min-width:0;flex:1 1 auto}.crumbs small{display:none}.topbar-actions{gap:4px;flex:none}}
 @media (pointer:coarse),(max-width:1179px){.auth-card .row a,.auth-card .alt a,.auth-foot a,.app-footer a{display:inline-flex;align-items:center;min-height:44px}}
 .sticky-actions{position:sticky;bottom:0;z-index:5;background:var(--surface-2)}
 @media (max-width:767px){.sticky-actions{bottom:calc(var(--bottom-nav-h) + env(safe-area-inset-bottom))}}
