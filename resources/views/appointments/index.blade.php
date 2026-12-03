@@ -52,7 +52,7 @@
       </form>
     @endunless
     <div class="dropdown phone-only" data-sheet-title="{{ __('appointments.index.view_title') }}">
-      <button type="button" class="btn btn-secondary btn-icon filter-btn {{ $currentDoctor || $upcoming ? 'is-active' : '' }}" data-dropdown-toggle aria-label="{{ __('appointments.index.view_title') }}" title="{{ __('appointments.index.view_title') }}"><x-icon name="filter" :size="18" /></button>
+      <button type="button" class="btn btn-secondary btn-icon filter-btn {{ $currentDoctor ? 'is-active' : '' }}" data-dropdown-toggle aria-label="{{ __('appointments.index.view_title') }}" title="{{ __('appointments.index.view_title') }}"><x-icon name="filter" :size="18" /></button>
       <div class="menu" role="menu">
         <div class="hd">{{ __('appointments.index.show') }}</div>
         <a role="menuitemradio" href="{{ $q(today()) }}" aria-checked="{{ ! $upcoming && $date->isToday() ? 'true' : 'false' }}"><x-icon name="calendar" :size="17" /> {{ __('appointments.index.today') }}</a>
@@ -87,7 +87,7 @@
               <td class="primary c-who">
                 <div class="cell-user"><x-avatar :name="$a->name" />
                   <span class="who"><b>{{ $a->name }}</b>
-                    <small>{{ $a->phone }}{{ $a->reason ? ' · '.$a->reason : '' }}</small>
+                    <small><span class="nowrap tabular">{{ $a->phone }}</span>{{ $a->reason ? ' · '.$a->reason : '' }}</small>
                     <small class="m-meta">{{ $isDoc ? '' : $a->doctor->name.' · ' }}{{ $type }}{{ $fee ? ' · '.$fee : '' }}</small></span></div>
               </td>
               <td class="c-doc">{{ $a->doctor->name }}</td>

@@ -237,6 +237,9 @@
   $$('[data-print]').forEach(function (b) { b.addEventListener('click', function () { window.print(); }); });
   $$('[data-autosubmit]').forEach(function (el) { el.addEventListener('change', function () { if (el.form) { var c = el.closest('.date-chip'); if (c) c.classList.add('is-busy'); el.form.submit(); } }); });
 
+  /* scrolling tab bars (accounting periods): keep the active tab in view */
+  $$('.period-bar').forEach(function (bar) { var a = bar.querySelector('.active'); if (a && bar.scrollWidth > bar.clientWidth) bar.scrollLeft += a.getBoundingClientRect().left - bar.getBoundingClientRect().left - (bar.clientWidth - a.offsetWidth) / 2; });
+
   /* date chip: the whole chip opens the native date picker (the input sits invisibly on top of it) */
   $$('[data-date-chip]').forEach(function (i) {
     i.addEventListener('click', function () { if (typeof i.showPicker === 'function') { try { i.showPicker(); } catch (e) {} } });

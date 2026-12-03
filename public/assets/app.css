@@ -709,6 +709,7 @@ html[data-theme="dark"] .brand-on-dark{display:block}
 @media (max-width:1365px){.avatar-meta{display:none}}
 @media (min-width:768px){.topbar .enroll-btn{display:inline-flex}}
 @media (min-width:768px) and (max-width:1179px){
+  .topbar .crumbs{display:none}
   .topbar-search{margin-left:0;flex:1 1 auto;max-width:440px}
   .topbar-actions{margin-left:auto}
 }
@@ -789,6 +790,8 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 .kpis{margin-bottom:18px}
 .kpi-label{line-height:1.35}
 .kpi-value{white-space:nowrap}
+.kpi-strip .kpi{min-height:0}
+.kpi-strip .kpi-foot{display:none}
 @media (max-width:1179px){
   .grid-4.kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
   .kpis .kpi{min-height:0;padding:14px 14px 12px;gap:8px}
@@ -803,8 +806,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   .kpis{margin-bottom:14px}
   .kpis .kpi{padding:12px 12px 11px;gap:6px;border-radius:14px}
   .kpis .kpi-value{font-size:20px}
-  .kpis .kpi-icon{width:28px;height:28px;border-radius:9px}
-  .kpis .kpi-icon svg{width:15px;height:15px}
+  .kpis .kpi-icon{display:none}
   .kpis .kpi-foot{font-size:11.5px}
   .kpis.trio{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .kpis.trio > :last-child{grid-column:1/-1}
@@ -867,16 +869,20 @@ a.setup-step:hover{border-color:var(--indigo-300);background:var(--hover)}
 .sched-status,.sched-act{flex:none;display:flex;align-items:center;justify-content:flex-end}
 .sched-act:empty{display:none}
 @media (max-width:767px){
-  .sched-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"time who who" "time status act";align-items:center;gap:8px 12px;padding:12px 16px}
-  .sched-time{grid-area:time;width:auto;align-self:start;padding-top:7px;font-size:13.5px}
-  .sched-who{grid-area:who}
-  .sched-status{grid-area:status;justify-content:flex-start}
-  .sched-act{grid-area:act}
+  .sched-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:4px 12px;padding:12px 16px}
+  .sched-who{grid-column:1;grid-row:1 / span 2;align-items:flex-start}
+  .sched-time{grid-column:2;grid-row:1;width:auto;justify-self:end;font-size:13.5px}
+  .sched-status{grid-column:2;grid-row:2;justify-self:end}
+  .sched-act{grid-column:1 / -1;grid-row:3;padding-top:6px}
 }
 .photo-sm{width:32px;height:32px;border-radius:10px;object-fit:cover;flex:none}
 .link-row .url{overflow-wrap:anywhere}
 .list-item .when{font-size:12px;white-space:nowrap}
 .row-go{flex:none}
+.row-actions{align-items:center}
+.card-head .card-link{flex:none;white-space:nowrap}
+p .card-link,.muted .card-link{display:inline;min-height:0;font-weight:600}
+.date-chip.is-busy{opacity:.65;pointer-events:none}
 @media (max-width:767px){.list-item .when{display:none}}
 
 /* ---------- Charts (HTML columns) ---------- */
@@ -940,27 +946,33 @@ a.setup-step:hover{border-color:var(--indigo-300);background:var(--hover)}
 @media (max-width:1023px){
   .appt-table thead{display:none}
   .appt-table,.appt-table tbody{display:block;width:100%}
-  .appt-table tr.appt-row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;grid-template-areas:"time who status" "time act act";align-items:start;gap:10px 12px;padding:14px 16px;border-bottom:1px solid var(--ink-100)}
+  /* phone: who | time + status on the right, actions underneath (primary on the right, under the thumb) */
+  .appt-table tr.appt-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:4px 12px;padding:14px 16px;border-bottom:1px solid var(--ink-100)}
   .appt-table tr.appt-row > td{display:block;padding:0 !important;border:0}
-  .appt-table .c-time{grid-area:time;padding-top:9px !important}
-  .appt-table .c-who{grid-area:who;min-width:0}
-  .appt-table .c-status{grid-area:status;padding-top:7px !important}
-  .appt-table .c-act{grid-area:act}
+  .appt-table .c-who{grid-column:1;grid-row:1 / span 2;min-width:0}
+  .appt-table .c-time{grid-column:2;grid-row:1;justify-self:end;padding-top:1px !important}
+  .appt-table .c-status{grid-column:2;grid-row:2;justify-self:end}
+  .appt-table .c-act{grid-column:1 / -1;grid-row:3;padding:8px 0 0 48px !important}
   .appt-table .c-doc,.appt-table .c-type,.appt-table .c-fee{display:none !important}
   .appt-table .m-meta{display:block;margin-top:2px;color:var(--ink-500)}
   .appt-table .cell-user{align-items:flex-start}
   .appt-table .cell-user small{max-width:none}
-  .appt-table .row-actions{justify-content:flex-end;gap:8px}
+  .appt-table .row-actions{justify-content:flex-start;gap:8px}
+  .appt-table .row-actions > .btn:last-child,.appt-table .row-actions > .badge:last-child{margin-left:auto}
+  .appt-table .row-actions > .btn-ghost.btn-icon:last-child{margin-left:0}
   .appt-table tr.day-sep{display:block}
   .appt-table tr.day-sep td{display:block;padding:9px 16px 8px !important}
   .appt-table tbody tr.appt-row:hover{background:transparent}
   .appt-table tr.st-checked_in{box-shadow:inset 3px 0 0 var(--teal-500)}
 }
 @media (min-width:600px) and (max-width:1023px){
-  .appt-table tr.appt-row{grid-template-columns:76px minmax(0,1fr) auto auto;grid-template-areas:"time who status act";align-items:center}
-  .appt-table .c-time,.appt-table .c-status{padding-top:0 !important}
+  .appt-table tr.appt-row{grid-template-columns:76px minmax(0,1fr) auto auto;align-items:center;gap:10px 14px}
+  .appt-table .c-time{grid-column:1;grid-row:1;justify-self:start;padding-top:0 !important}
+  .appt-table .c-who{grid-column:2;grid-row:1}
+  .appt-table .c-status{grid-column:3;grid-row:1}
+  .appt-table .c-act{grid-column:4;grid-row:1;padding:0 !important}
+  .appt-table .row-actions > .btn:last-child,.appt-table .row-actions > .badge:last-child{margin-left:0}
 }
-@media (max-width:599px){.appt-table .c-act .row-actions > .btn:last-child{min-width:120px}}
 
 /* patients */
 .pat-table .m-meta{display:none}

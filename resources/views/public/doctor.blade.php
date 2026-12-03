@@ -46,12 +46,16 @@
   .hours-row:last-child{border:0}
   .book-actions{flex-direction:column;align-items:stretch;gap:10px}
   .pick-summary{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:var(--ink-700);min-height:20px}
-  .pick-summary.empty{color:var(--ink-500);font-weight:500}
+  .pick-summary.is-empty{color:var(--ink-500);font-weight:500}
   @media (max-width:820px){
     .doc-hero{grid-template-columns:auto 1fr;gap:16px;padding:18px;align-items:start}
     .doc-photo{width:84px;height:84px;border-radius:20px}.doc-photo.ph{font-size:30px}
     .doc-hero h1{font-size:22px}
-    .doc-hero .chips{grid-column:1/-1;margin-top:0}
+    .doc-hero > div{display:contents}
+    .doc-photo{grid-row:1 / span 2}
+    .doc-hero h1{grid-column:2;align-self:end}
+    .doc-hero > div > p{grid-column:2;align-self:start;margin-top:0}
+    .doc-hero .chips{grid-column:1/-1;margin-top:2px}
     .book-grid{grid-template-columns:minmax(0,1fr)}
     .book-grid > form{order:-1}
     .book-actions{position:sticky;bottom:0;z-index:5;padding-bottom:max(16px,env(safe-area-inset-bottom));box-shadow:0 -10px 24px -18px rgba(8,12,30,.45);border-radius:0 0 var(--radius-lg) var(--radius-lg)}
@@ -127,7 +131,7 @@
       </div>
     </div>
     <div class="form-actions book-actions">
-      <span class="pick-summary empty" id="pick-summary" aria-live="polite"><x-icon name="clock" :size="16" /> <span>{{ __('public.doctor.pick_time') }}</span></span>
+      <span class="pick-summary is-empty" id="pick-summary" aria-live="polite"><x-icon name="clock" :size="16" /> <span>{{ __('public.doctor.pick_time') }}</span></span>
       <button type="submit" class="btn btn-primary btn-lg btn-block" id="submit" disabled><x-icon name="calendar" :size="18" /> {{ __('public.doctor.confirm') }}</button>
     </div>
   </form>
@@ -143,7 +147,7 @@
   var dayLabel = document.getElementById('slot-day'), summary = document.getElementById('pick-summary'), sumText = summary.querySelector('span');
   var current = null, seq = 0;
   function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
-  function setSummary(text) { summary.classList.toggle('empty', !text); sumText.textContent = text || L.pick; }
+  function setSummary(text) { summary.classList.toggle('is-empty', !text); sumText.textContent = text || L.pick; }
   function pick(d, btn, auto) {
     var mine = ++seq; current = d;
     [].forEach.call(dates.children, function (b) { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); }); btn.classList.add('on'); btn.setAttribute('aria-pressed', 'true');
