@@ -45,7 +45,7 @@
         <tbody>
           @foreach ($appointments as $a)
             <tr>
-              <td data-label="{{ __('appointments.index.col_time') }}" class="nowrap">@if ($upcoming)<div class="faint" style="font-size:12px">{{ $a->starts_at->isToday() ? __('appointments.index.today') : ($a->starts_at->isTomorrow() ? __('appointments.index.tomorrow') : \App\Support\Fmt::weekday($a->starts_at).', '.\App\Support\Fmt::dayMonth($a->starts_at)) }}</div>@endif<b>{{ \App\Support\Fmt::time($a->starts_at) }}</b></td>
+              <td data-label="{{ __('appointments.index.col_time') }}" class="nowrap"><span>@if ($upcoming)<div class="faint" style="font-size:12px">{{ $a->starts_at->isToday() ? __('appointments.index.today') : ($a->starts_at->isTomorrow() ? __('appointments.index.tomorrow') : \App\Support\Fmt::weekday($a->starts_at).', '.\App\Support\Fmt::dayMonth($a->starts_at)) }}</div>@endif<b>{{ \App\Support\Fmt::time($a->starts_at) }}</b></span></td>
               <td class="primary">
                 <div class="cell-user"><x-avatar :name="$a->name" />
                   <span style="min-width:0"><b>{{ $a->patient_id ? '' : '' }}{{ $a->name }}</b>

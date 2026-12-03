@@ -28,6 +28,11 @@ class DoctorScope implements Scope
 
     public function apply(Builder $builder, Model $model): void
     {
+        // Only inside the signed-in portal: public booking pages (which may be opened by a signed-in doctor) must see the whole clinic.
+        $route = request()->route();
+        if ($route && ! in_array('auth', $route->gatherMiddleware(), true)) {
+            return;
+        }
         $user = Auth::user();
         if (! $user instanceof User) {
             return;
