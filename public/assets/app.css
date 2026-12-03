@@ -1108,3 +1108,22 @@ html[data-theme="dark"] .choice input:checked + .box .choice-ic{background:var(-
 }
 /* the card preview in the side column scales down where that column is narrow */
 @media (min-width:1024px) and (max-width:1365px){.patient-grid .card-frame.thumb,.settings-grid .card-frame.thumb{--s:.86}}
+
+/* ---------- Self-serve signup + free trial ---------- */
+.hp{position:absolute !important;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+.signup-card{max-width:420px}
+.signup-card .sub{margin-bottom:16px}
+.signup-card .trial-line{display:flex;align-items:center;gap:8px;margin:0 0 20px;padding:10px 12px;border-radius:10px;background:rgba(15,143,128,.1);color:var(--indigo-600);font-size:13.5px;font-weight:600}
+.signup-card .trial-line svg{flex:none}
+.signup-card .field + .field{margin-top:14px}
+.signup-card .signup-check{display:flex;align-items:flex-start;margin-top:16px;line-height:1.45}
+.signup-card .signup-check input{margin-top:2px;flex:none}
+.signup-card .signup-check a{font-weight:600;color:var(--indigo-600);text-decoration:underline}
+.signup-card .error{margin-top:6px}
+.signup-cta{margin-top:20px}
+.signup-cta .fine{text-align:center;font-size:12.5px;color:var(--ink-400);margin-top:10px}
+@media (max-width:900px){.signup-cta{position:sticky;bottom:0;z-index:5;background:var(--surface);padding:12px 0 max(12px,env(safe-area-inset-bottom));margin-top:12px;box-shadow:0 -12px 14px -12px rgba(0,0,0,.12)}}
+.trial-bar{display:flex;align-items:center;justify-content:center;gap:6px 12px;flex-wrap:wrap;margin:0 0 14px;padding:8px 14px;border-radius:12px;background:rgba(15,143,128,.1);border:1px solid rgba(15,143,128,.22);font-size:13.5px;color:var(--ink-700)}
+.trial-bar b{font-weight:700}
+.trial-bar a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--indigo-600);text-decoration:underline}
+.trial-bar.ended{background:rgba(229,72,77,.08);border-color:rgba(229,72,77,.25)}

@@ -37,6 +37,6 @@
     <button type="submit" class="btn btn-primary btn-lg btn-block">{{ __('guest.login.submit') }} {!! \App\Support\Icons::svg('arrow-right', 18) !!}</button>
   </form>
 
-  <p class="alt">{{ __('guest.login.new_to') }} <a href="/#demo">{{ __('guest.login.request_demo') }}</a></p>
+  <p class="alt">{{ __('guest.login.new_here') }} <a href="{{ route('signup') }}">{{ __('guest.login.start_trial') }}</a><br><a href="/#demo">{{ __('guest.login.request_demo') }}</a></p>
 </div>
 @endsection

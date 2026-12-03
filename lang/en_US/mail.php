@@ -43,4 +43,27 @@ return [
         'line2' => 'This link expires in 60 minutes. If you did not ask for a reset, you can ignore this email.',
         'salutation' => 'The Doclink team, Axcore Solutions',
     ],
+    'trial' => [
+        'welcome' => [
+            'subject' => 'Welcome to Doclink: your 14-day free trial has started',
+            'intro' => 'Welcome! Your free trial for :clinic is active until :date, with every feature and no limits.',
+            'first' => 'What to do first',
+            'step1' => 'Add your clinic logo and details in Settings.',
+            'step2' => 'Add your doctors and share their public booking pages.',
+            'step3' => 'Book your first appointment.',
+            'button' => 'Open Doclink',
+            'foot' => 'No credit card needed. You can choose a plan any time under Billing.',
+        ],
+        '3d' => [
+            'subject' => 'Your Doclink trial ends in 3 days',
+            'text' => 'Your free trial for :clinic ends on :date. Choose a plan to keep using Doclink without interruption.',
+            'foot' => 'Nothing is lost: all your patients, appointments and records stay exactly as they are.',
+        ],
+        'ended' => [
+            'subject' => 'Your Doclink trial has ended',
+            'text' => 'Your free trial for :clinic ended on :date. Your data is safe. Choose a plan to continue where you left off.',
+            'foot' => 'We keep your data so you can pick up any time.',
+        ],
+        'choose_plan' => 'Choose a plan',
+    ],
 ];

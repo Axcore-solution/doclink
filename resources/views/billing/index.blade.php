@@ -4,7 +4,8 @@
 @php
   $providerLabel = fn ($p) => $p === 'stripe' ? __('billing.provider_stripe') : ($p === 'paypal' ? 'PayPal' : null);
   $endsOn = $subscription && $subscription->cancel_at_period_end && $subscription->renews_at;
-  $trialDays = $subscription && $subscription->status === 'trialing' && $subscription->trial_ends_at ? max(0, (int) ceil(now()->diffInDays($subscription->trial_ends_at, false))) : null;
+  $trialExpired = $subscription && $subscription->status === 'trialing' && ! $subscription->isActive();
+  $trialDays = $subscription && $subscription->status === 'trialing' && $subscription->trial_ends_at && ! $trialExpired ? max(0, (int) ceil(now()->diffInDays($subscription->trial_ends_at, false))) : null;
   $planName = fn ($p) => \Illuminate\Support\Facades\Lang::has('billing.plan.'.$p) ? __('billing.plan.'.$p) : ucfirst((string) $p);
   $statusName = fn ($s) => \Illuminate\Support\Facades\Lang::has('billing.status.'.$s) ? __('billing.status.'.$s) : ucfirst((string) $s);
 @endphp
@@ -12,7 +13,9 @@
   <div><h1>{{ __('billing.title') }}</h1><p>{{ __('billing.subtitle') }}</p></div>
 </div>
 
-@if (session('subscription_expired'))
+@if ($trialExpired)
+  <div class="callout danger" data-animate data-trial-ended style="margin-bottom:18px"><x-icon name="lock" :size="20" /><div><b>{{ __('billing.trial_ended_title') }}</b> {{ __('billing.trial_ended_text') }}</div></div>
+@elseif (session('subscription_expired'))
   <div class="callout danger" data-animate style="margin-bottom:18px"><x-icon name="lock" :size="20" /><div><b>{{ __('billing.expired_title') }}</b> {{ __('billing.expired_text') }}</div></div>
 @endif
 
@@ -24,14 +27,17 @@
         <h2 style="font-size:22px;margin-top:4px">{{ $subscription ? $planName($subscription->plan) : __('billing.no_plan') }}</h2>
       </div>
       @if ($subscription)
-        <span class="badge {{ $subscription->isActive() ? 'badge-success' : 'badge-warning' }}">{{ $statusName($subscription->status) }}</span>
+        <span class="badge {{ $subscription->isActive() ? 'badge-success' : 'badge-warning' }}">{{ $trialExpired ? __('billing.status.trial_ended') : $statusName($subscription->status) }}</span>
       @endif
     </div>
     @if (! is_null($trialDays))
       <div class="mt-4">
-        <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:8px"><span>{!! trans_choice('billing.trial_left', $trialDays, ['days' => '<b>'.\App\Support\Fmt::number($trialDays).'</b>']) !!}</span><span class="muted">{{ __('billing.trial_ends', ['date' => \App\Support\Fmt::date($subscription->trial_ends_at)]) }}</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:8px"><span>{!! trans_choice('billing.trial_left', $trialDays, ['days' => '<b>'.\App\Support\Fmt::number($trialDays).'</b>']) !!}</span><span class="muted" data-trial-end>{{ __('billing.trial_ends', ['date' => \App\Support\Fmt::date($subscription->trial_ends_at)]) }}</span></div>
         <div class="progress"><span style="width:{{ min(100, max(4, (14 - $trialDays) / 14 * 100)) }}%"></span></div>
       </div>
+    @endif
+    @if ($trialExpired)
+      <p class="muted mt-4" data-trial-end>{{ __('billing.trial_ended_on', ['date' => \App\Support\Fmt::date($subscription->trial_ends_at)]) }}</p>
     @endif
     @if ($subscription && $subscription->provider && $providerLabel($subscription->provider))
       <p class="muted mt-4" data-billing-provider>{{ __('billing.paying_with', ['provider' => $providerLabel($subscription->provider)]) }}</p>

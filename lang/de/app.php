@@ -72,4 +72,6 @@ return [
         'copy_link' => 'Link kopieren',
         'open_page' => 'Seite öffnen',
     ],
+    'trial_bar' => 'Kostenlose Testphase · noch :count Tag|Kostenlose Testphase · noch :count Tage',
+    'trial_choose' => 'Tarif wählen',
 ];

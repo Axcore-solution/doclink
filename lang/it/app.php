@@ -72,4 +72,6 @@ return [
         'copy_link' => 'Copia link',
         'open_page' => 'Apri pagina',
     ],
+    'trial_bar' => 'Prova gratuita · :count giorno rimasto|Prova gratuita · :count giorni rimasti',
+    'trial_choose' => 'Scegli un piano',
 ];

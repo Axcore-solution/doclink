@@ -72,4 +72,6 @@ return [
         'copy_link' => 'Copy link',
         'open_page' => 'Open page',
     ],
+    'trial_bar' => 'Free trial · :count day left|Free trial · :count days left',
+    'trial_choose' => 'Choose a plan',
 ];

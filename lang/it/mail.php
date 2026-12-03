@@ -43,4 +43,27 @@ return [
         'line2' => 'Questo link scade tra 60 minuti. Se non hai richiesto la reimpostazione, puoi ignorare questa email.',
         'salutation' => 'Il team Doclink, Axcore Solutions',
     ],
+    'trial' => [
+        'welcome' => [
+            'subject' => 'Benvenuto in Doclink: la tua prova gratuita di 14 giorni è iniziata',
+            'intro' => 'Benvenuto! La prova gratuita di :clinic è attiva fino al :date, con tutte le funzioni e senza limiti.',
+            'first' => 'Cosa fare per prima cosa',
+            'step1' => 'Aggiungi il logo e i dati della clinica nelle Impostazioni.',
+            'step2' => 'Aggiungi i tuoi medici e condividi le loro pagine di prenotazione.',
+            'step3' => 'Registra il primo appuntamento.',
+            'button' => 'Apri Doclink',
+            'foot' => 'Nessuna carta di credito. Puoi scegliere un piano quando vuoi in Fatturazione.',
+        ],
+        '3d' => [
+            'subject' => 'La tua prova di Doclink termina tra 3 giorni',
+            'text' => 'La prova gratuita di :clinic termina il :date. Scegli un piano per continuare a usare Doclink senza interruzioni.',
+            'foot' => 'Non si perde nulla: pazienti, appuntamenti e cartelle restano esattamente come sono.',
+        ],
+        'ended' => [
+            'subject' => 'La tua prova di Doclink è terminata',
+            'text' => 'La prova gratuita di :clinic è terminata il :date. I tuoi dati sono al sicuro. Scegli un piano per riprendere da dove avevi lasciato.',
+            'foot' => 'Conserviamo i tuoi dati, così puoi riprendere quando vuoi.',
+        ],
+        'choose_plan' => 'Scegli un piano',
+    ],
 ];

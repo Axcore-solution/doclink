@@ -43,4 +43,27 @@ return [
         'line2' => 'Esta ligação expira em 60 minutos. Se não pediu a reposição, pode ignorar este email.',
         'salutation' => 'A equipa Doclink, Axcore Solutions',
     ],
+    'trial' => [
+        'welcome' => [
+            'subject' => 'Bem-vindo ao Doclink: o seu teste gratuito de 14 dias começou',
+            'intro' => 'Bem-vindo! O teste gratuito de :clinic está ativo até :date, com todas as funcionalidades e sem limites.',
+            'first' => 'O que fazer primeiro',
+            'step1' => 'Adicione o logótipo e os dados da clínica nas Definições.',
+            'step2' => 'Adicione os seus médicos e partilhe as respetivas páginas de marcação.',
+            'step3' => 'Marque a primeira consulta.',
+            'button' => 'Abrir o Doclink',
+            'foot' => 'Sem cartão de crédito. Pode escolher um plano quando quiser em Faturação.',
+        ],
+        '3d' => [
+            'subject' => 'O seu teste do Doclink termina em 3 dias',
+            'text' => 'O teste gratuito de :clinic termina a :date. Escolha um plano para continuar a usar o Doclink sem interrupções.',
+            'foot' => 'Nada se perde: pacientes, consultas e registos ficam exatamente como estão.',
+        ],
+        'ended' => [
+            'subject' => 'O seu teste do Doclink terminou',
+            'text' => 'O teste gratuito de :clinic terminou a :date. Os seus dados estão seguros. Escolha um plano para continuar de onde parou.',
+            'foot' => 'Guardamos os seus dados para que possa retomar quando quiser.',
+        ],
+        'choose_plan' => 'Escolher um plano',
+    ],
 ];

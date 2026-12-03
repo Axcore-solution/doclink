@@ -17,6 +17,7 @@ return [
         'cancelled' => 'Cancelado',
         'past_due' => 'Em atraso',
         'expired' => 'Expirado',
+        'trial_ended' => 'Teste terminado',
     ],
     'trial_left' => ':days dia restante no período de teste|:days dias restantes no período de teste',
     'trial_ends' => 'termina em :date',
@@ -61,4 +62,7 @@ return [
         'checkout_cancelled' => 'O pagamento foi cancelado.',
         'cancelled' => 'A sua subscrição foi cancelada.',
     ],
+    'trial_ended_title' => 'O seu teste gratuito terminou.',
+    'trial_ended_text' => 'Escolha um plano abaixo para continuar a usar o Doclink. Os seus dados estão seguros e nada foi apagado.',
+    'trial_ended_on' => 'O seu teste terminou em :date.',
 ];

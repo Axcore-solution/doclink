@@ -17,6 +17,7 @@ return [
         'cancelled' => 'Cancelled',
         'past_due' => 'Past due',
         'expired' => 'Expired',
+        'trial_ended' => 'Trial ended',
     ],
     'trial_left' => ':days day left in your trial|:days days left in your trial',
     'trial_ends' => 'ends :date',
@@ -61,4 +62,7 @@ return [
         'checkout_cancelled' => 'Checkout was cancelled.',
         'cancelled' => 'Your subscription has been cancelled.',
     ],
+    'trial_ended_title' => 'Your free trial has ended.',
+    'trial_ended_text' => 'Choose a plan below to continue using Doclink. Your data is kept safe and nothing has been deleted.',
+    'trial_ended_on' => 'Your trial ended on :date.',
 ];

@@ -17,6 +17,7 @@ return [
         'cancelled' => 'Gekündigt',
         'past_due' => 'Überfällig',
         'expired' => 'Abgelaufen',
+        'trial_ended' => 'Testphase beendet',
     ],
     'trial_left' => ':days Tag in der Testphase übrig|:days Tage in der Testphase übrig',
     'trial_ends' => 'endet am :date',
@@ -61,4 +62,7 @@ return [
         'checkout_cancelled' => 'Der Bezahlvorgang wurde abgebrochen.',
         'cancelled' => 'Ihr Abonnement wurde gekündigt.',
     ],
+    'trial_ended_title' => 'Ihre kostenlose Testphase ist beendet.',
+    'trial_ended_text' => 'Wählen Sie unten einen Tarif, um Doclink weiter zu nutzen. Ihre Daten sind sicher, es wurde nichts gelöscht.',
+    'trial_ended_on' => 'Ihre Testphase endete am :date.',
 ];

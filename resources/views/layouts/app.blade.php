@@ -96,6 +96,9 @@
           <small>{{ $planLabel }}</small>
         </span>
       </a>
+      @if ($subscription && $subscription->status === 'trialing')
+        <a class="made-by" href="{{ route('billing.index') }}" data-trial-link style="color:#fff;font-weight:600">{{ __('app.trial_choose') }}</a>
+      @endif
       <a class="made-by" href="https://axcore.org" target="_blank" rel="noopener">
         <img src="/assets/brand/axcore-mark-white.png" alt="" width="18" height="18"> {{ __('app.built_by') }}
       </a>
@@ -167,6 +170,10 @@
     </header>
 
     <main class="content" id="content">
+      @if ($subscription && $subscription->status === 'trialing' && $subscription->trial_ends_at && ! request()->routeIs('billing.*'))
+        @php $trialLeft = max(0, (int) ceil(now()->diffInDays($subscription->trial_ends_at, false))); @endphp
+        <div class="trial-bar" data-trial-bar role="status"><span><b>{{ trans_choice('app.trial_bar', $trialLeft) }}</b></span><a href="{{ route('billing.index') }}">{{ __('app.trial_choose') }}</a></div>
+      @endif
       @yield('content')
     </main>
 

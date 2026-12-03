@@ -197,6 +197,7 @@ h2{font-size:clamp(26px,4.4vw,40px);text-wrap:balance}
 .pc{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:30px;position:relative}
 .pc.best{border:2px solid var(--btn);box-shadow:0 24px 50px -28px rgba(15,143,128,.7)}
 .pc .rib{position:absolute;top:-13px;right:22px;background:var(--btn-d);color:#fff;font-size:12px;font-weight:700;padding:4px 12px;border-radius:99px}
+.pc .ptrial{font-size:13px;font-weight:600;color:var(--teal-d);margin:0 0 14px}html[data-theme="dark"] .pc .ptrial{color:var(--teal-l)}
 .pc h3{font-size:18px}.amt{font:700 44px/1.1 'Poppins';letter-spacing:-.03em;margin:12px 0 4px}.amt small{font:500 15px 'Inter';color:var(--ink-5);letter-spacing:0}
 .pc>p{color:var(--ink-5);font-size:14px}.pc ul{list-style:none;margin:20px 0 24px;padding:0;display:grid;gap:10px;font-size:14.5px}
 .pc li{padding-left:26px;position:relative}.pc li:before{content:"\2713";position:absolute;left:0;color:var(--accent);font-weight:700}
@@ -251,12 +252,12 @@ footer a:hover{color:#fff}footer li{margin-bottom:2px;list-style:none}footer li 
         </details>
       </div>
       <a href="/login" class="btn btn-g">{{ __('landing.nav.login') }}</a>
-      <a href="#demo" class="btn btn-p">{{ __('landing.nav.demo') }}</a>
+      <a href="/signup" class="btn btn-p">{{ __('landing.nav.start_trial') }}</a>
       <button class="burger" id="burger" type="button" aria-label="{{ __('landing.nav.open_menu') }}" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </div>
   <div class="mnav" id="mnav">
-    <a href="#demo" class="mdemo">{{ __('landing.nav.demo') }}</a><a href="#features">{{ __('landing.nav.features') }}</a><a href="#how">{{ __('landing.nav.how') }}</a><a href="#pricing">{{ __('landing.nav.pricing') }}</a><a href="#faq">{{ __('landing.nav.faq') }}</a><a href="/login">{{ __('landing.nav.login') }}</a>
+    <a href="/signup" class="mdemo">{{ __('landing.nav.start_trial') }}</a><a href="#demo">{{ __('landing.nav.demo') }}</a><a href="#features">{{ __('landing.nav.features') }}</a><a href="#how">{{ __('landing.nav.how') }}</a><a href="#pricing">{{ __('landing.nav.pricing') }}</a><a href="#faq">{{ __('landing.nav.faq') }}</a><a href="/login">{{ __('landing.nav.login') }}</a>
     <div class="mrow"><span>{{ __('landing.nav.language') }}</span><div>@foreach (Locales::ALL as $code => $row)<a href="{{ route('locale.set', $code) }}" hreflang="{{ $row[2] }}" lang="{{ $row[2] }}" @if ($code === $loc) class="cur" aria-current="true" @endif>{{ $row[0] }}</a>@endforeach</div></div>
     <div class="mrow"><span>{{ __('landing.nav.currency') }}</span><div>@foreach (Currencies::codes() as $code)<a href="{{ route('currency.set', $code) }}" @if ($code === $cur) class="cur" aria-current="true" @endif>{{ $code }} {{ Currencies::symbol($code) }}</a>@endforeach</div></div>
   </div>
@@ -270,7 +271,7 @@ footer a:hover{color:#fff}footer li{margin-bottom:2px;list-style:none}footer li 
       <span class="pill"><i></i> {{ __('landing.hero.pill') }}</span>
       <h1>{{ __('landing.hero.h1_a') }}<span>{{ __('landing.hero.h1_b') }}</span></h1>
       <p class="lead">{{ __('landing.hero.lead') }}</p>
-      <div class="hero-btns"><a href="#demo" class="btn btn-p btn-lg">{{ __('landing.hero.btn_demo') }}</a><a href="#pricing" class="btn btn-g btn-lg">{{ __('landing.hero.btn_pricing') }}</a></div>
+      <div class="hero-btns"><a href="/signup" class="btn btn-p btn-lg">{{ __('landing.hero.btn_trial') }}</a><a href="#demo" class="btn btn-g btn-lg">{{ __('landing.hero.btn_demo') }}</a></div>
       <div class="hero-note"><span aria-hidden="true">&#9432;</span><span>{{ __('landing.hero.note', ['price' => $price['monthly']]) }}</span></div>
       <div class="ticks"><span>{{ __('landing.hero.tick1') }}</span><span>{{ __('landing.hero.tick2') }}</span><span>{{ __('landing.hero.tick3') }}</span></div>
     </div>
@@ -333,9 +334,9 @@ footer a:hover{color:#fff}footer li{margin-bottom:2px;list-style:none}footer li 
     <div class="sh rv"><span class="eyebrow">{{ __('landing.pricing.eyebrow') }}</span><h2>{{ __('landing.pricing.title') }}</h2><p>{{ __('landing.pricing.sub') }}</p></div>
     <div class="pgrid">
       <div class="pc rv"><h3>{{ __('landing.pricing.monthly') }}</h3><div class="amt">{{ $price['monthly'] }}<small>{{ __('landing.pricing.per_month') }}</small></div><p>{{ __('landing.pricing.monthly_desc') }}</p>
-        <ul><li>{{ __('landing.pricing.i1') }}</li><li>{{ __('landing.pricing.i2') }}</li><li>{{ __('landing.pricing.i3') }}</li><li>{{ __('landing.pricing.i4') }}</li></ul><a href="#demo" class="btn btn-o btn-block" style="width:100%">{{ __('landing.hero.btn_demo') }}</a></div>
+        <ul><li>{{ __('landing.pricing.i1') }}</li><li>{{ __('landing.pricing.i2') }}</li><li>{{ __('landing.pricing.i3') }}</li><li>{{ __('landing.pricing.i4') }}</li></ul><p class="ptrial">{{ __('landing.pricing.trial_note') }}</p><a href="/signup" class="btn btn-o btn-block" style="width:100%">{{ __('landing.hero.btn_trial') }}</a></div>
       <div class="pc best rv"><span class="rib">{{ __('landing.pricing.best') }}</span><h3>{{ __('landing.pricing.yearly') }}</h3><div class="amt">{{ $price['yearly'] }}<small>{{ __('landing.pricing.per_year') }}</small></div><p>{{ __('landing.pricing.yearly_desc') }}</p>
-        <ul><li>{{ __('landing.pricing.i1') }}</li><li>{{ __('landing.pricing.i2') }}</li><li>{{ __('landing.pricing.i3') }}</li><li>{{ __('landing.pricing.i4') }}</li></ul><a href="#demo" class="btn btn-p" style="width:100%">{{ __('landing.hero.btn_demo') }}</a></div>
+        <ul><li>{{ __('landing.pricing.i1') }}</li><li>{{ __('landing.pricing.i2') }}</li><li>{{ __('landing.pricing.i3') }}</li><li>{{ __('landing.pricing.i4') }}</li></ul><p class="ptrial">{{ __('landing.pricing.trial_note') }}</p><a href="/signup" class="btn btn-p" style="width:100%">{{ __('landing.hero.btn_trial') }}</a></div>
     </div>
     <p class="pnote">{{ __('landing.pricing.billing_note') }}</p>
     <p class="pnote" style="margin-top:12px"><strong>{{ __('landing.pricing.no_trial') }}</strong>{{ __('landing.pricing.no_trial_text') }}</p>
@@ -391,7 +392,7 @@ footer a:hover{color:#fff}footer li{margin-bottom:2px;list-style:none}footer li 
     <div class="fgrid2">
       <div><img class="logo" src="/assets/brand/doclink-logo-white.png" alt="Doclink" width="960" height="313" loading="lazy"><p style="max-width:340px">{{ __('landing.footer.tagline') }}</p>
         <a class="by" href="https://axcore.org" target="_blank" rel="noopener"><img src="/assets/brand/axcore-mark-white.png" alt="" width="22" height="22"><span>{{ __('landing.footer.built_by') }}</span></a></div>
-      <div><h4>{{ __('landing.footer.product') }}</h4><ul><li><a href="#features">{{ __('landing.nav.features') }}</a></li><li><a href="#pricing">{{ __('landing.nav.pricing') }}</a></li><li><a href="#faq">{{ __('landing.nav.faq') }}</a></li><li><a href="/login">{{ __('landing.nav.login') }}</a></li></ul></div>
+      <div><h4>{{ __('landing.footer.product') }}</h4><ul><li><a href="/signup">{{ __('landing.nav.start_trial') }}</a></li><li><a href="#features">{{ __('landing.nav.features') }}</a></li><li><a href="#pricing">{{ __('landing.nav.pricing') }}</a></li><li><a href="#faq">{{ __('landing.nav.faq') }}</a></li><li><a href="/login">{{ __('landing.nav.login') }}</a></li></ul></div>
       <div><h4>{{ __('landing.footer.contact') }}</h4><ul><li><a href="mailto:mail@axcore.org">mail@axcore.org</a></li><li><a href="https://wa.me/393522011812" target="_blank" rel="noopener">{{ __('landing.footer.whatsapp') }}</a></li><li><a href="https://axcore.org" target="_blank" rel="noopener">axcore.org</a></li></ul></div>
     </div>
     <div class="copy"><span>&copy; {{ date('Y') }} {{ __('landing.footer.copyright') }}</span><span><a href="https://axcore.org/privacy-policy/" target="_blank" rel="noopener">{{ __('landing.footer.privacy') }}</a> &nbsp;&middot;&nbsp; <a href="https://axcore.org/terms-conditions/" target="_blank" rel="noopener">{{ __('landing.footer.terms') }}</a> &nbsp;&middot;&nbsp; <a href="https://db-ip.com" target="_blank" rel="noopener">{{ __('landing.footer.geo_credit') }}</a></span></div>

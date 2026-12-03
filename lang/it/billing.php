@@ -17,6 +17,7 @@ return [
         'cancelled' => 'Annullato',
         'past_due' => 'Pagamento scaduto',
         'expired' => 'Scaduto',
+        'trial_ended' => 'Prova terminata',
     ],
     'trial_left' => ':days giorno rimasto nella prova|:days giorni rimasti nella prova',
     'trial_ends' => 'termina il :date',
@@ -61,4 +62,7 @@ return [
         'checkout_cancelled' => 'Pagamento annullato.',
         'cancelled' => 'Il tuo abbonamento è stato annullato.',
     ],
+    'trial_ended_title' => 'La prova gratuita è terminata.',
+    'trial_ended_text' => 'Scegli un piano qui sotto per continuare a usare Doclink. I tuoi dati sono al sicuro e non è stato cancellato nulla.',
+    'trial_ended_on' => 'La prova è terminata il :date.',
 ];
