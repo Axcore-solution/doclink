@@ -232,6 +232,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 /* ---------- Forms ---------- */
 .form-card{max-width:760px}
+.hrs-cell{min-width:0}.hrs-cell .input{min-width:0;flex:1}
+@media (max-width:640px){.hrs-row{grid-template-columns:1fr !important;gap:6px !important}}
 .form-section{padding:22px;border-bottom:1px solid var(--ink-100)}
 .form-section:last-child{border-bottom:0}
 .form-section h3{font-size:15px}

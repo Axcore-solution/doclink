@@ -46,10 +46,10 @@
     <h3>{{ __('doctors.form.timings') }}</h3><p>{{ __('doctors.form.timings_help') }}</p>
     @foreach ($dayLabels as $k => $label)
       @php $w = $hours[$k] ?? []; @endphp
-      <div style="display:grid;grid-template-columns:110px 1fr 1fr;gap:10px;align-items:center;margin-bottom:10px">
+      <div class="hrs-row" style="display:grid;grid-template-columns:110px 1fr 1fr;gap:10px;align-items:center;margin-bottom:10px">
         <b style="font-size:14px">{{ $label }}</b>
         @foreach ([0, 1] as $s)
-          <div style="display:flex;gap:6px;align-items:center"><input class="input" style="height:40px" type="time" name="hours[{{ $k }}][{{ $s }}][0]" value="{{ $w[$s][0] ?? '' }}" aria-label="{{ __('doctors.form.from_aria', ['day' => $label]) }}"><span class="muted">{{ __('doctors.form.to') }}</span><input class="input" style="height:40px" type="time" name="hours[{{ $k }}][{{ $s }}][1]" value="{{ $w[$s][1] ?? '' }}" aria-label="{{ __('doctors.form.until_aria', ['day' => $label]) }}"></div>
+          <div class="hrs-cell" style="display:flex;gap:6px;align-items:center"><input class="input" style="height:40px" type="time" name="hours[{{ $k }}][{{ $s }}][0]" value="{{ $w[$s][0] ?? '' }}" aria-label="{{ __('doctors.form.from_aria', ['day' => $label]) }}"><span class="muted">{{ __('doctors.form.to') }}</span><input class="input" style="height:40px" type="time" name="hours[{{ $k }}][{{ $s }}][1]" value="{{ $w[$s][1] ?? '' }}" aria-label="{{ __('doctors.form.until_aria', ['day' => $label]) }}"></div>
         @endforeach
       </div>
     @endforeach
