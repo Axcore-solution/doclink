@@ -23,18 +23,20 @@
       <a class="btn btn-secondary btn-sm btn-icon" href="{{ $q($date->copy()->subDay()) }}" aria-label="{{ __('appointments.index.prev_day') }}"><x-icon name="arrow-left" :size="16" /></a>
       <form method="GET" style="display:flex;gap:8px;align-items:center">
         @if ($doctorId)<input type="hidden" name="doctor" value="{{ $doctorId }}">@endif
-        <input class="input" style="height:36px;width:160px" type="date" name="date" value="{{ $upcoming ? '' : $date->toDateString() }}" data-autosubmit aria-label="{{ __('appointments.index.pick_date') }}">
+        <input class="input input-sm" style="width:170px" type="date" name="date" value="{{ $upcoming ? '' : $date->toDateString() }}" data-autosubmit aria-label="{{ __('appointments.index.pick_date') }}">
       </form>
       <a class="btn btn-secondary btn-sm btn-icon" href="{{ $q($date->copy()->addDay()) }}" aria-label="{{ __('appointments.index.next_day') }}"><x-icon name="arrow-right" :size="16" /></a>
       @unless ($upcoming)<a class="btn btn-ghost btn-sm" href="{{ route('appointments.index', array_filter(['doctor' => $doctorId])) }}">{{ __('appointments.index.all_upcoming') }}</a>@endunless
     </div>
+    @unless (auth()->user()->isDoctorOnly())
     <form method="GET" style="display:flex">
       @unless ($upcoming)<input type="hidden" name="date" value="{{ $date->toDateString() }}">@endunless
-      <select class="select" name="doctor" style="height:36px;min-width:200px" data-autosubmit aria-label="{{ __('appointments.index.doctor') }}">
+      <select class="select input-sm" name="doctor" style="min-width:200px" data-autosubmit aria-label="{{ __('appointments.index.doctor') }}">
         <option value="">{{ __('appointments.index.all_doctors') }}</option>
         @foreach ($doctors as $d)<option value="{{ $d->id }}" @selected($doctorId === $d->id)>{{ $d->name }}</option>@endforeach
       </select>
     </form>
+    @endunless
   </div>
   @if ($appointments->count())
     <div class="table-wrap">
@@ -56,7 +58,13 @@
               <td>
                 <div class="row-actions">
                   <a class="btn btn-ghost btn-sm btn-icon" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp {{ $a->name }}" href="https://wa.me/{{ $a->phone_key }}?text={{ rawurlencode(__('appointments.index.whatsapp_text', ['name' => $a->name, 'org' => $org->name, 'date' => \App\Support\Fmt::dayMonth($a->starts_at), 'time' => \App\Support\Fmt::time($a->starts_at)])) }}"><x-icon name="phone" :size="16" /></a>
-                  @if ($a->status === 'booked')
+                  @if (auth()->user()->isDoctorOnly())
+                    @if ($a->visit && $a->status !== 'cancelled')
+                      <a class="btn btn-primary btn-sm" href="{{ route('visits.edit', $a->visit) }}"><x-icon name="edit" :size="15" /> {{ __('dashboard.doctor.open_visit') }}</a>
+                    @elseif ($a->status === 'booked')
+                      <span class="badge plain badge-neutral">{{ __('dashboard.doctor.awaiting') }}</span>
+                    @endif
+                  @elseif ($a->status === 'booked')
                     <a class="btn btn-primary btn-sm" href="{{ route('appointments.checkin', $a) }}"><x-icon name="check" :size="15" /> {{ __('appointments.index.check_in') }}</a>
                     <div class="dropdown"><button type="button" class="btn btn-ghost btn-sm btn-icon" data-dropdown-toggle aria-label="{{ __('appointments.index.more') }}"><x-icon name="more" :size="17" /></button>
                       <div class="menu"><form method="POST" action="{{ route('appointments.noshow', $a) }}">@csrf<button type="submit"><x-icon name="ban" :size="16" /> {{ __('appointments.index.no_show') }}</button></form>

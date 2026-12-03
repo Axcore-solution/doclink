@@ -42,6 +42,7 @@ class DoctorController extends Controller
             $password = Str::password(12, symbols: false);
             $user = User::create(['organization_id' => Tenant::id(), 'name' => $data['name'], 'email' => $request->input('email'), 'password' => $password]);
             $user->assignRole(Role::findOrCreate('doctor', 'web'));
+            session()->flash('doctor_login', ['name' => $data['name'], 'email' => $user->email, 'password' => $password]);
         }
 
         $doctor = Doctor::create($data + ['organization_id' => Tenant::id(), 'user_id' => $user->id, 'slug' => Doctor::uniqueSlug($data['name'])]);
@@ -61,6 +62,22 @@ class DoctorController extends Controller
     public function update(Request $request, Doctor $doctor): RedirectResponse
     {
         $this->authorizeEdit($doctor);
+        if (! auth()->user()->hasRole('owner')) {
+            // a doctor maintains their own public profile; fees, timings, slot length and visibility stay with the clinic owner
+            $data = $request->validate([
+                'qualification' => ['nullable', 'string', 'max:200'],
+                'specialty' => ['nullable', 'string', 'max:120'],
+                'registration_no' => ['nullable', 'string', 'max:60'],
+                'bio' => ['nullable', 'string', 'max:3000'],
+                'phone' => ['nullable', 'string', 'max:40'],
+                'languages' => ['nullable', 'string', 'max:160'],
+                'photo' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            ]);
+            $doctor->update(collect($data)->except('photo')->all());
+            $this->savePhoto($request, $doctor);
+
+            return redirect()->route('doctors.edit', $doctor)->with('status', __('doctors.flash.saved'))->with('status_detail', __('doctors.flash.saved_detail'));
+        }
         $data = $this->validated($request);
         $doctor->update($data);
         $this->savePhoto($request, $doctor);
@@ -76,9 +93,39 @@ class DoctorController extends Controller
         return back()->with('status', $doctor->active ? __('doctors.flash.reactivated') : __('doctors.flash.hidden'));
     }
 
+    /** Owner: any doctor. Doctor login: only the profile linked to them. */
     private function authorizeEdit(Doctor $doctor): void
     {
         abort_unless(auth()->user()->hasRole('owner') || $doctor->user_id === auth()->id(), 403);
+    }
+
+    /** Owner gives an existing doctor profile its own login (email + generated password shown once). */
+    public function createLogin(Request $request, Doctor $doctor): RedirectResponse
+    {
+        abort_unless(auth()->user()->hasRole('owner'), 403);
+        abort_if($doctor->user_id, 422);
+        $request->validate(['email' => ['required', 'email', 'max:160', 'unique:users,email']]);
+        $password = Str::password(12, symbols: false);
+        $user = User::create(['organization_id' => Tenant::id(), 'name' => $doctor->name, 'email' => $request->input('email'), 'password' => $password]);
+        $user->assignRole(Role::findOrCreate('doctor', 'web'));
+        $doctor->update(['user_id' => $user->id]);
+
+        return redirect()->route('doctors.index')->with('status', __('doctors.login.created', ['name' => $doctor->name]))
+            ->with('doctor_login', ['name' => $doctor->name, 'email' => $user->email, 'password' => $password]);
+    }
+
+    /** Owner sets a fresh temporary password for a doctor login. Never touches the owner's own account. */
+    public function resetLogin(Doctor $doctor): RedirectResponse
+    {
+        abort_unless(auth()->user()->hasRole('owner'), 403);
+        $user = $doctor->user_id ? User::where('organization_id', Tenant::id())->find($doctor->user_id) : null;
+        abort_if(! $user || $user->hasRole('owner') || $user->id === auth()->id(), 422);
+        $password = Str::password(12, symbols: false);
+        $user->update(['password' => $password]);
+        \Illuminate\Support\Facades\DB::table('sessions')->where('user_id', $user->id)->delete();
+
+        return redirect()->route('doctors.index')->with('status', __('doctors.login.reset_done', ['name' => $doctor->name]))
+            ->with('doctor_login', ['name' => $doctor->name, 'email' => $user->email, 'password' => $password]);
     }
 
     public static function defaultHours(): array

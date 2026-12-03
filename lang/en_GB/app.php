@@ -13,6 +13,7 @@ return [
         'reports' => 'Reports',
         'clinic_profile' => 'Clinic profile',
         'billing' => 'Billing',
+        'my_profile' => 'My profile',
     ],
     'flash' => [
         'check_form' => 'Please check the form',
@@ -44,6 +45,16 @@ return [
         'doctor' => 'Doctor',
         'reception' => 'Reception',
         'staff' => 'Staff',
+    ],
+    'collapse_menu' => 'Collapse menu',
+    'expand_menu' => 'Expand menu',
+    'theme' => [
+        'label' => 'Theme',
+        'system' => 'System',
+        'light' => 'Light',
+        'dark' => 'Dark',
+        'to_dark' => 'Switch to dark mode',
+        'to_light' => 'Switch to light mode',
     ],
     'js' => [
         'dismiss' => 'Dismiss',

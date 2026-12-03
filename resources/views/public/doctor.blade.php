@@ -10,23 +10,23 @@
 <style>
   .doc-hero{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;padding:26px;margin-bottom:18px}
   .doc-photo{width:150px;height:150px;border-radius:28px;object-fit:cover;box-shadow:var(--shadow-md);background:linear-gradient(135deg,var(--indigo-100),var(--teal-100))}
-  .doc-photo.ph{display:grid;place-items:center;font:700 46px var(--font-display);color:#fff;background:linear-gradient(135deg,var(--indigo-500),var(--teal-500))}
+  .doc-photo.ph{display:grid;place-items:center;font:700 46px var(--font-display);color:#fff;background:linear-gradient(135deg,#0f8f80,#1675b8)}
   .doc-hero h1{font-size:30px;line-height:1.15}
   .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
   .chip{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:var(--indigo-50);color:var(--indigo-700);font-size:13px;font-weight:600}
   .book-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}
   .dates{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
-  .date-btn{flex:none;width:62px;padding:10px 0;border-radius:14px;border:1.5px solid var(--border-strong);background:#fff;cursor:pointer;text-align:center;transition:all .2s var(--ease)}
+  .date-btn{flex:none;width:64px;min-height:68px;padding:10px 0;border-radius:14px;border:1.5px solid var(--border-strong);background:var(--input-bg);color:var(--ink-900);cursor:pointer;text-align:center;transition:all .2s var(--ease)}
   .date-btn small{display:block;font-size:11px;font-weight:600;color:var(--ink-400);text-transform:uppercase}
   .date-btn b{font:600 19px var(--font-display)}
   .date-btn:hover{border-color:var(--indigo-300)}
-  .date-btn.on{background:var(--indigo-600);border-color:var(--indigo-600);color:#fff}
-  .date-btn.on small{color:rgba(255,255,255,.8)}
+  .date-btn.on{background:var(--btn-to);border-color:var(--btn-to);color:#fff}
+  .date-btn.on small{color:rgba(255,255,255,.88)}.date-btn.on b{color:#fff}.date-btn b{color:inherit}
   .date-btn.off{opacity:.4}
-  .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;min-height:60px}
-  .slot{padding:10px 0;border-radius:11px;border:1.5px solid var(--border-strong);background:#fff;font-weight:600;font-size:14px;cursor:pointer;transition:all .15s}
+  .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;min-height:60px}
+  .slot{min-height:48px;padding:10px 0;border-radius:11px;border:1.5px solid var(--border-strong);background:var(--input-bg);color:var(--ink-900);font-weight:600;font-size:15px;cursor:pointer;transition:all .15s}
   .slot:hover{border-color:var(--indigo-400)}
-  .slot.on{background:var(--indigo-600);color:#fff;border-color:var(--indigo-600);box-shadow:0 8px 18px -8px rgba(15,143,128,.7)}
+  .slot.on{background:var(--btn-to);color:#fff;border-color:var(--btn-to);box-shadow:0 8px 18px -8px rgba(15,143,128,.7)}
   .hours-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--ink-100);font-size:14px}
   .hours-row:last-child{border:0}
   @media (max-width:820px){.doc-hero{grid-template-columns:1fr;text-align:left}.doc-photo{width:110px;height:110px;border-radius:22px}.book-grid{grid-template-columns:minmax(0,1fr)}}
@@ -88,9 +88,9 @@
             </div>
           </div>
         @elseif ($doctor->accepts_online)<input type="hidden" name="type" value="online">@else<input type="hidden" name="type" value="clinic">@endif
-        <div class="field full @error('name') has-error @enderror"><label class="label" for="name">{{ __('public.doctor.your_name') }}</label><input class="input" id="name" name="name" value="{{ old('name') }}" required autocomplete="name">@error('name')<span class="error">{{ $message }}</span>@enderror</div>
-        <div class="field @error('phone') has-error @enderror"><label class="label" for="phone">{{ __('common.phone') }}</label><input class="input" id="phone" type="tel" name="phone" value="{{ old('phone') }}" required autocomplete="tel" placeholder="+39 ...">@error('phone')<span class="error">{{ $message }}</span>@enderror</div>
-        <div class="field @error('email') has-error @enderror"><label class="label" for="email">{{ __('common.email') }} <span class="opt">({{ __('public.doctor.for_confirmation') }})</span></label><input class="input" id="email" type="email" name="email" value="{{ old('email') }}" autocomplete="email">@error('email')<span class="error">{{ $message }}</span>@enderror</div>
+        <div class="field full @error('name') has-error @enderror"><label class="label" for="name">{{ __('public.doctor.your_name') }}</label><input class="input" id="name" name="name" value="{{ old('name') }}" required autocomplete="name" autocapitalize="words">@error('name')<span class="error">{{ $message }}</span>@enderror</div>
+        <div class="field @error('phone') has-error @enderror"><label class="label" for="phone">{{ __('common.phone') }}</label><input class="input" id="phone" type="tel" inputmode="tel" name="phone" value="{{ old('phone') }}" required autocomplete="tel" placeholder="+39 ...">@error('phone')<span class="error">{{ $message }}</span>@enderror</div>
+        <div class="field @error('email') has-error @enderror"><label class="label" for="email">{{ __('common.email') }} <span class="opt">({{ __('public.doctor.for_confirmation') }})</span></label><input class="input" id="email" type="email" inputmode="email" name="email" value="{{ old('email') }}" autocomplete="email" autocapitalize="off">@error('email')<span class="error">{{ $message }}</span>@enderror</div>
         <div class="field full"><label class="label" for="reason">{{ __('public.doctor.reason') }} <span class="opt">({{ __('common.optional') }})</span></label><input class="input" id="reason" name="reason" value="{{ old('reason') }}" placeholder="{{ __('public.doctor.reason_placeholder') }}"></div>
       </div>
     </div>
@@ -116,8 +116,8 @@
         slots.innerHTML = '<span class="muted">' + L.none + '</span>'; return;
       }
       j.slots.forEach(function (s) {
-        var b = document.createElement('button'); b.type = 'button'; b.className = 'slot'; b.textContent = s.label;
-        b.addEventListener('click', function () { [].forEach.call(slots.children, function (x) { x.classList.remove('on'); }); b.classList.add('on'); field.value = s.value; submit.disabled = false; });
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'slot'; b.textContent = s.label; b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', function () { [].forEach.call(slots.children, function (x) { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); }); b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); field.value = s.value; submit.disabled = false; });
         slots.appendChild(b);
       });
     }).catch(function () { slots.innerHTML = '<span class="error">' + L.error + '</span>'; });

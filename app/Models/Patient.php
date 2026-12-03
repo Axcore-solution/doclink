@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\DoctorScope;
 use Axcore\CoreSaas\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -20,6 +21,7 @@ class Patient extends Model
 
     protected static function booted(): void
     {
+        static::addGlobalScope(new DoctorScope(DoctorScope::PATIENT));
         static::creating(function (Patient $p) {
             $p->card_token = $p->card_token ?: Str::random(24);
             $p->patient_no = $p->patient_no ?: (int) DB::table('patients')->where('organization_id', $p->organization_id)->lockForUpdate()->max('patient_no') + 1;
@@ -64,7 +66,7 @@ class Patient extends Model
     /** The patient file is identified by phone number: same number, same file. A new number starts a new file. */
     public static function findOrCreateFor(string $name, string $phone, ?string $email, ?string $reason = null): self
     {
-        $patient = static::where('phone_key', self::phoneKey($phone))->first();
+        $patient = static::withoutGlobalScope(DoctorScope::class)->where('phone_key', self::phoneKey($phone))->first();
 
         if ($patient) {
             if ($email && ! $patient->email) {

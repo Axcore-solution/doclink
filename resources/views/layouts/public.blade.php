@@ -6,14 +6,15 @@
 <title>@yield('title') · {{ $org->name }}</title>
 <meta name="description" content="@yield('description', __('public.layout.description', ['clinic' => $org->name]))">
 <meta name="theme-color" content="#0a1722">
+@include('partials.theme-head')
 <link rel="icon" href="/assets/brand/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/app.css?v={{ $assetVersion }}">
 @yield('head')
 <style>
   body{background:radial-gradient(60% 40% at 0% 0%,rgba(20,163,146,.14),transparent 60%),radial-gradient(50% 40% at 100% 0%,rgba(30,143,220,.12),transparent 60%),var(--bg)}
-  .pub-top{display:flex;align-items:center;gap:12px;max-width:1080px;margin:0 auto;padding:20px 20px 0}
-  .pub-top img{max-height:42px;max-width:180px}
+  .pub-top{display:flex;align-items:center;gap:12px;max-width:1080px;margin:0 auto;padding:20px 20px 0;padding-top:max(20px,env(safe-area-inset-top))}
+  .pub-top img{max-height:42px;max-width:180px;width:auto;height:auto;background:var(--logo-tile);border-radius:8px;padding:2px}
   .pub-top b{font:600 16px var(--font-display);min-width:0;overflow-wrap:anywhere}
   .pub-lang{margin-left:auto}
   .pub-wrap{max-width:1080px;margin:0 auto;padding:22px 20px 60px}
@@ -25,7 +26,7 @@
 <header class="pub-top">
   @if ($org->logoUrl())<img src="{{ $org->logoUrl() }}" alt="{{ $org->name }}">@else<span class="avatar c1">{{ $org->initials() }}</span>@endif
   <b>{{ $org->name }}</b>
-  <x-lang-switch class="pub-lang" />
+  <span class="pub-lang" style="display:flex;align-items:center;gap:6px"><x-theme-toggle /><x-lang-switch /></span>
 </header>
 <main class="pub-wrap">@yield('content')</main>
 <footer class="pub-foot">

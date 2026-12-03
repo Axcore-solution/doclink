@@ -107,4 +107,8 @@ return [
         'transaction_ref' => 'Bitte geben Sie die Transaktions-ID ein.',
         'bank_name' => 'Bitte geben Sie den Namen der Bank ein.',
     ],
+    'reassign' => [
+        'doctor' => 'Arzt',
+        'help' => 'Nur ändern, wenn ein anderer Arzt den Patienten behandelt.',
+    ],
 ];

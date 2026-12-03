@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0a0e23">
+@include('partials.theme-head')
 <title>@yield('title') · Doclink</title>
 <link rel="icon" href="/assets/brand/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/brand/favicon-32.png">
@@ -31,7 +32,7 @@
   </section>
 
   <main class="auth-main">
-    <div style="display:flex;justify-content:flex-end;margin-bottom:8px"><x-lang-switch /></div>
+    <div style="display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-bottom:8px"><x-theme-toggle /><x-lang-switch /></div>
     @yield('content')
     <div class="auth-foot">
       © {{ date('Y') }} Doclink · {{ __('public.layout.powered_by') }} <a href="https://axcore.org" target="_blank" rel="noopener">Axcore Solutions · axcore.org</a>

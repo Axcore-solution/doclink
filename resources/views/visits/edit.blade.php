@@ -2,10 +2,11 @@
 @section('title', __('visits.edit.title'))
 @push('head')<style>
 .med-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;align-items:start;margin-bottom:10px}
-.med-row .input{height:40px}
+.med-row .input{height:44px}
 .med-ins{grid-column:1 / -2}
 .file-row{display:grid;grid-template-columns:1fr 1.4fr auto;gap:8px;align-items:center;margin-bottom:8px}
-@media (max-width:760px){.med-row{grid-template-columns:1fr 1fr}.med-row .med-name{grid-column:1/-1}.med-ins{grid-column:1/-1}.file-row{grid-template-columns:1fr}}
+@media (max-width:899px){.med-row{grid-template-columns:1fr 1fr 44px}.med-row .med-name{grid-column:1/-2}.med-row [data-remove]{grid-column:3;grid-row:1}.med-ins{grid-column:1/-1}.file-row{grid-template-columns:1fr}}
+@media (max-width:520px){.med-row{grid-template-columns:1fr 1fr}.med-row .med-name{grid-column:1/2}.med-row [data-remove]{grid-column:2;grid-row:1;justify-self:end}}
 </style>@endpush
 @section('content')
 @php $done = $visit->isCompleted(); @endphp
@@ -35,13 +36,13 @@
       <div id="meds">
         @php $rows = old('items', $visit->items->map(fn ($i) => $i->only('medicine', 'dosage', 'frequency', 'duration', 'instructions'))->all()) ?: [[]]; @endphp
         @foreach ($rows as $n => $r)
-          <div class="med-row"><input class="input med-name" name="items[{{ $n }}][medicine]" value="{{ $r['medicine'] ?? '' }}" placeholder="{{ __('visits.edit.medicine_ph') }}" list="meds-list"><input class="input" name="items[{{ $n }}][dosage]" value="{{ $r['dosage'] ?? '' }}" placeholder="{{ __('visits.edit.dose_ph') }}"><input class="input" name="items[{{ $n }}][frequency]" value="{{ $r['frequency'] ?? '' }}" placeholder="{{ __('visits.edit.frequency_ph') }}"><input class="input" name="items[{{ $n }}][duration]" value="{{ $r['duration'] ?? '' }}" placeholder="{{ __('visits.edit.duration_ph') }}"><button type="button" class="btn btn-ghost btn-icon" data-remove aria-label="{{ __('visits.edit.remove') }}"><x-icon name="x" :size="17" /></button><input class="input med-ins" name="items[{{ $n }}][instructions]" value="{{ $r['instructions'] ?? '' }}" placeholder="{{ __('visits.edit.instructions_ph') }}"></div>
+          <div class="med-row"><input class="input med-name" autocomplete="off" autocapitalize="sentences" enterkeyhint="next" name="items[{{ $n }}][medicine]" value="{{ $r['medicine'] ?? '' }}" placeholder="{{ __('visits.edit.medicine_ph') }}" list="meds-list"><input class="input" name="items[{{ $n }}][dosage]" value="{{ $r['dosage'] ?? '' }}" placeholder="{{ __('visits.edit.dose_ph') }}"><input class="input" name="items[{{ $n }}][frequency]" value="{{ $r['frequency'] ?? '' }}" placeholder="{{ __('visits.edit.frequency_ph') }}"><input class="input" name="items[{{ $n }}][duration]" value="{{ $r['duration'] ?? '' }}" placeholder="{{ __('visits.edit.duration_ph') }}"><button type="button" class="btn btn-ghost btn-icon" data-remove aria-label="{{ __('visits.edit.remove') }}"><x-icon name="x" :size="17" /></button><input class="input med-ins" name="items[{{ $n }}][instructions]" value="{{ $r['instructions'] ?? '' }}" placeholder="{{ __('visits.edit.instructions_ph') }}"></div>
         @endforeach
       </div>
       <button type="button" class="btn btn-secondary btn-sm" id="add-med"><x-icon name="plus" :size="15" /> {{ __('visits.edit.add_medicine') }}</button>
       <div class="fields mt-4" style="grid-template-columns:2fr 1fr">
         <div class="field"><label class="label" for="advice">{{ __('visits.edit.advice') }}</label><textarea class="textarea" id="advice" name="advice" rows="3" placeholder="{{ __('visits.edit.advice_ph') }}">{{ old('advice', $visit->advice) }}</textarea></div>
-        <div class="field"><label class="label" for="follow_up_on">{{ __('visits.edit.follow_up') }}</label><input class="input" id="follow_up_on" type="date" name="follow_up_on" value="{{ old('follow_up_on', $visit->follow_up_on?->toDateString()) }}"></div>
+        <div class="field"><label class="label" for="follow_up_on">{{ __('visits.edit.follow_up') }}</label><input class="input" id="follow_up_on" type="date" autocomplete="off" name="follow_up_on" value="{{ old('follow_up_on', $visit->follow_up_on?->toDateString()) }}"></div>
       </div>
     </div>
 
@@ -52,7 +53,7 @@
       <button type="button" class="btn btn-secondary btn-sm" id="add-file"><x-icon name="plus" :size="15" /> {{ __('visits.edit.add_file') }}</button>
     </div>
 
-    <div class="form-actions" style="position:sticky;bottom:0">
+    <div class="form-actions sticky-actions">
       <button type="submit" name="action" value="save" class="btn btn-secondary">{{ __('visits.edit.save') }}</button>
       @unless ($done)<button type="submit" name="action" value="complete" class="btn btn-primary"><x-icon name="check" :size="17" /> {{ __('visits.edit.complete') }}</button>@endunless
     </div>

@@ -19,6 +19,11 @@
       </div>
     </div>
     <div class="form-section">
+      <div class="field"><label class="label" for="doctor_id">{{ __('appointments.reassign.doctor') }}</label>
+        <select class="select" id="doctor_id" name="doctor_id">@foreach ($doctors as $d)<option value="{{ $d->id }}" @selected((int) old('doctor_id', $a->doctor_id) === $d->id)>{{ $d->name }}{{ $d->specialty ? ' ('.$d->specialty.')' : '' }}</option>@endforeach</select>
+        <span class="help">{{ __('appointments.reassign.help') }}</span></div>
+    </div>
+    <div class="form-section">
       <h3>{{ __('appointments.checkin.section_payment') }}</h3>
       <p>{{ __('appointments.checkin.payment_hint') }}</p>
       <div class="fields">

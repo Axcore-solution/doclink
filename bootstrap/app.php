@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'guest' => \Illuminate\Auth\Middleware\RedirectIfAuthenticated::class,
             'share.tenant' => \App\Http\Middleware\ShareTenant::class,
             'owner' => \App\Http\Middleware\OwnerOnly::class,
+            'not.doctor' => \App\Http\Middleware\NotDoctorOnly::class,
         ]);
 
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);

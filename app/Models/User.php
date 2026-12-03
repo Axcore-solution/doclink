@@ -39,4 +39,29 @@ class User extends Authenticatable
     {
         return $this->belongsTo(Organization::class);
     }
+
+    private ?bool $doctorOnly = null;
+
+    private ?int $scopedDoctor = null;
+
+    /** A doctor login: sees only the records of their own doctor profile (owners and reception are never restricted). */
+    public function isDoctorOnly(): bool
+    {
+        return $this->doctorOnly ??= $this->hasRole('doctor') && ! $this->hasRole(['owner', 'reception']);
+    }
+
+    /** Doctor profile id a doctor login is confined to (0 = no profile linked, sees nothing); null = unrestricted. */
+    public function scopedDoctorId(): ?int
+    {
+        if (! $this->isDoctorOnly()) {
+            return null;
+        }
+
+        return $this->scopedDoctor ??= (int) (Doctor::withoutGlobalScopes()->where('user_id', $this->id)->value('id') ?? 0);
+    }
+
+    public function doctorProfile(): ?Doctor
+    {
+        return Doctor::withoutGlobalScopes()->where('user_id', $this->id)->first();
+    }
 }

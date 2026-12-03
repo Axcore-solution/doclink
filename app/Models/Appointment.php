@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\DoctorScope;
 use Axcore\CoreSaas\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -22,6 +23,7 @@ class Appointment extends Model
 
     protected static function booted(): void
     {
+        static::addGlobalScope(new DoctorScope(DoctorScope::APPOINTMENT));
         static::creating(function (Appointment $a) {
             $a->token = $a->token ?: Str::random(32);
             $a->phone_key = $a->phone_key ?: Patient::phoneKey($a->phone);

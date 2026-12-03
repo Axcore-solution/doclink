@@ -92,4 +92,5 @@ return [
         'sat' => 'Samstag',
         'sun' => 'Sonntag',
     ],
+    'doctor_scope' => 'Dieser Bereich ist für Arzt-Zugänge nicht verfügbar.',
 ];

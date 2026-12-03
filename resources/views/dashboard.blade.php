@@ -19,12 +19,12 @@
     </div>
     <div class="page-actions">
       <a href="{{ route('appointments.create') }}" class="btn btn-teal"><x-icon name="calendar" :size="17" /> {{ __('dashboard.book_appointment') }}</a>
-      <a href="{{ route('appointments.index') }}" class="btn" style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.14)"><x-icon name="users" :size="17" /> {{ __('dashboard.todays_list') }}</a>
+      <a href="{{ route('appointments.index') }}" class="btn hero-ghost"><x-icon name="users" :size="17" /> {{ __('dashboard.todays_list') }}</a>
     </div>
   </div>
 </section>
 
-@if ($doctors->isEmpty() || ! $hasLogo)
+@if ($isOwner && ($doctors->isEmpty() || ! $hasLogo))
   <section class="card card-pad" data-animate style="--i:1;margin-bottom:18px">
     <h3>{{ __('dashboard.setup.title') }}</h3>
     <div class="grid grid-3 mt-4">
@@ -35,15 +35,38 @@
   </section>
 @endif
 
+@if ($isDoctor)
+  <section class="card card-pad" data-animate style="--i:1;margin-bottom:18px">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <span class="icon-chip"><x-icon name="clock" :size="18" /></span>
+      <div style="flex:1;min-width:200px">
+        <div class="sb-note">{{ __('dashboard.doctor.next') }}</div>
+        @if ($next)
+          <b style="font:600 16px var(--font-display)">{{ \App\Support\Fmt::time($next->starts_at) }} · {{ $next->name }}</b>
+          <div class="muted" style="font-size:13px">{{ $next->starts_at->isToday() ? __('appointments.index.today') : \App\Support\Fmt::weekday($next->starts_at).', '.\App\Support\Fmt::dayMonth($next->starts_at) }}{{ $next->reason ? ' · '.$next->reason : '' }}</div>
+        @else
+          <b>{{ __('dashboard.doctor.next_none') }}</b>
+        @endif
+      </div>
+      @if ($next && $next->visit)<a class="btn btn-primary" href="{{ route('visits.edit', $next->visit) }}"><x-icon name="edit" :size="17" /> {{ __('dashboard.doctor.open_visit') }}</a>@elseif ($next)<span class="badge plain badge-warning">{{ __('dashboard.doctor.awaiting') }}</span>@endif
+    </div>
+    <p class="sb-note" style="margin-top:10px">{{ __('dashboard.doctor.scope') }}</p>
+  </section>
+@endif
+
 <div class="grid grid-4 kpis" style="margin-bottom:18px">
   <x-kpi :label="__('dashboard.kpi.today')" :value="$today->count()" icon="calendar" tone="indigo" :i="1" :href="route('appointments.index')" :hint="__('dashboard.hint.waiting', ['count' => $waiting])" />
-  <x-kpi :label="__('dashboard.kpi.patients')" :value="$patientsTotal" icon="users" tone="teal" :i="2" :href="route('patients.index')" :hint="__('dashboard.hint.new', ['count' => $newPatients])" />
+  <x-kpi :label="$isDoctor ? __('dashboard.doctor.my_patients') : __('dashboard.kpi.patients')" :value="$patientsTotal" icon="users" tone="teal" :i="2" :href="route('patients.index')" :hint="__('dashboard.hint.new', ['count' => $newPatients])" />
   @if ($isOwner)
     <x-kpi :label="__('dashboard.kpi.revenue')" :value="$revThis" :money="true" :decimals="$dec" icon="dollar" tone="green" :i="3" :delta="$revDelta" :href="route('accounting.index')" />
     <x-kpi :label="__('dashboard.kpi.net')" :value="$netThis" :money="true" :decimals="$dec" icon="wallet" :tone="$netThis >= 0 ? 'indigo' : 'red'" :i="4" :hint="__('dashboard.hint.expenses', ['amount' => $money($expThis)])" :href="route('accounting.report')" />
   @else
     <x-kpi :label="__('dashboard.kpi.upcoming')" :value="$upcoming" icon="hourglass" tone="amber" :i="3" :hint="__('dashboard.hint.upcoming')" />
-    <x-kpi :label="__('dashboard.kpi.doctors')" :value="$doctors->count()" icon="user-check" tone="green" :i="4" :href="route('doctors.index')" />
+    @if ($isDoctor)
+      <x-kpi :label="__('dashboard.doctor.done_today')" :value="$doneToday" icon="check-circle" tone="green" :i="4" />
+    @else
+      <x-kpi :label="__('dashboard.kpi.doctors')" :value="$doctors->count()" icon="user-check" tone="green" :i="4" :href="route('doctors.index')" />
+    @endif
   @endif
 </div>
 
@@ -57,7 +80,13 @@
           <x-avatar :name="$a->name" size="sm" />
           <div class="grow"><b>{{ $a->name }}</b><small>{{ $a->doctor->name }} · {{ __('common.type_short.'.($a->type === 'online' ? 'online' : 'clinic')) }}{{ $a->reason ? ' · '.$a->reason : '' }}</small></div>
           <x-appt-status :a="$a" />
-          @if ($a->status === 'booked')
+          @if ($isDoctor)
+            @if ($a->visit && $a->status !== 'cancelled')
+              <a class="btn btn-primary btn-sm" href="{{ route('visits.edit', $a->visit) }}">{{ __('dashboard.doctor.open_visit') }}</a>
+            @elseif ($a->status === 'booked')
+              <span class="badge plain badge-neutral">{{ __('dashboard.doctor.awaiting') }}</span>
+            @endif
+          @elseif ($a->status === 'booked')
             <a class="btn btn-primary btn-sm" href="{{ route('appointments.checkin', $a) }}">{{ __('dashboard.schedule.check_in') }}</a>
           @elseif ($a->status === 'checked_in' && $a->patient_id)
             <a class="btn btn-secondary btn-sm" href="{{ route('patients.show', $a->patient_id) }}">{{ __('dashboard.schedule.open') }}</a>

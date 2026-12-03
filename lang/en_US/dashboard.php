@@ -62,4 +62,13 @@ return [
         'empty_title' => 'No patients yet',
         'empty_text' => 'A patient file is created automatically at their first check-in.',
     ],
+    'doctor' => [
+        'next' => 'Next patient',
+        'next_none' => 'No more appointments scheduled',
+        'my_patients' => 'My patients',
+        'done_today' => 'Completed today',
+        'open_visit' => 'Open consultation',
+        'awaiting' => 'Waiting for check-in',
+        'scope' => 'Showing only your own appointments and patients.',
+    ],
 ];

@@ -62,4 +62,13 @@ return [
         'empty_title' => 'Noch keine Patienten',
         'empty_text' => 'Die Patientenakte wird automatisch beim ersten Check-in angelegt.',
     ],
+    'doctor' => [
+        'next' => 'Nächster Patient',
+        'next_none' => 'Keine weiteren Termine geplant',
+        'my_patients' => 'Meine Patienten',
+        'done_today' => 'Heute abgeschlossen',
+        'open_visit' => 'Konsultation öffnen',
+        'awaiting' => 'Wartet auf Anmeldung',
+        'scope' => 'Es werden nur Ihre eigenen Termine und Patienten angezeigt.',
+    ],
 ];

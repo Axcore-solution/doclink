@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\DoctorScope;
 use Axcore\CoreSaas\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -35,6 +36,11 @@ class Payment extends Model
     }
 
     protected $fillable = ['organization_id', 'appointment_id', 'patient_id', 'transaction_id', 'amount_cents', 'method', 'transaction_ref', 'bank_name', 'waived_reason', 'received_by'];
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope(new DoctorScope(DoctorScope::PAYMENT));
+    }
 
     public function patient(): BelongsTo
     {

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\DoctorScope;
 use Axcore\CoreSaas\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -31,6 +32,7 @@ class Doctor extends Model
 
     protected static function booted(): void
     {
+        static::addGlobalScope(new DoctorScope(DoctorScope::DOCTOR));
         static::creating(function (Doctor $d) {
             $d->calendar_token = $d->calendar_token ?: Str::random(32);
         });

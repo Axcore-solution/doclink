@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\DoctorScope;
 use Axcore\CoreSaas\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,6 +17,11 @@ class Visit extends Model
     protected $fillable = ['organization_id', 'patient_id', 'doctor_id', 'appointment_id', 'visited_on', 'type', 'complaint', 'diagnosis', 'notes', 'advice', 'follow_up_on', 'status', 'completed_at'];
 
     protected $casts = ['visited_on' => 'date', 'follow_up_on' => 'date', 'completed_at' => 'datetime'];
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope(new DoctorScope(DoctorScope::VISIT));
+    }
 
     public function getActivitylogOptions(): LogOptions
     {

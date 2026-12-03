@@ -17,6 +17,7 @@ class DashboardController extends Controller
     {
         $orgId = Tenant::id();
         $isOwner = auth()->user()->hasRole('owner');
+        $isDoctor = auth()->user()->isDoctorOnly(); // a doctor login: every query below is already confined to their own records
         $revenue = fn (Carbon $a, Carbon $b) => Transaction::where('organization_id', $orgId)->where('direction', 'credit')->whereBetween('occurred_on', [$a->toDateString(), $b->toDateString()])->sum('amount_cents') / 100;
         $pct = fn (float $now, float $prev) => $prev > 0 ? (($now - $prev) / $prev) * 100 : ($now > 0 ? 100.0 : 0.0);
 
@@ -24,7 +25,8 @@ class DashboardController extends Controller
         $revLast = $revenue(now()->subMonthNoOverflow()->startOfMonth(), now()->subMonthNoOverflow()->endOfMonth());
         $expThis = Expense::where('organization_id', $orgId)->whereBetween('spent_on', [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()])->sum('amount_cents') / 100;
 
-        $today = Appointment::with(['doctor', 'patient'])->whereDate('starts_at', today())->orderBy('starts_at')->get();
+        $today = Appointment::with(['doctor', 'patient', 'visit'])->whereDate('starts_at', today())->orderBy('starts_at')->get();
+        $next = Appointment::with(['doctor', 'visit'])->whereIn('status', ['booked', 'checked_in'])->where('ends_at', '>=', now())->orderBy('starts_at')->first();
         $months = collect(range(5, 0))->map(fn ($i) => now()->startOfMonth()->subMonthsNoOverflow($i));
         $byMonth = Transaction::where('organization_id', $orgId)->where('direction', 'credit')->where('occurred_on', '>=', $months->first()->toDateString())
             ->selectRaw("DATE_FORMAT(occurred_on, '%Y-%m') ym, SUM(amount_cents) c")->groupBy('ym')->pluck('c', 'ym');
@@ -36,6 +38,9 @@ class DashboardController extends Controller
             'greeting' => $hour < 12 ? __('dashboard.greeting.morning') : ($hour < 18 ? __('dashboard.greeting.afternoon') : __('dashboard.greeting.evening')),
             'firstName' => explode(' ', trim(auth()->user()->name))[0],
             'isOwner' => $isOwner,
+            'isDoctor' => $isDoctor,
+            'next' => $next,
+            'doneToday' => $today->where('status', 'completed')->count(),
             'today' => $today,
             'waiting' => $today->where('status', 'checked_in')->count(),
             'patientsTotal' => Patient::count(),

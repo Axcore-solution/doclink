@@ -13,6 +13,7 @@ return [
         'reports' => 'Report',
         'clinic_profile' => 'Profilo della clinica',
         'billing' => 'Fatturazione',
+        'my_profile' => 'Il mio profilo',
     ],
     'flash' => [
         'check_form' => 'Controlla il modulo',
@@ -44,6 +45,16 @@ return [
         'doctor' => 'Medico',
         'reception' => 'Reception',
         'staff' => 'Personale',
+    ],
+    'collapse_menu' => 'Riduci il menu',
+    'expand_menu' => 'Espandi il menu',
+    'theme' => [
+        'label' => 'Tema',
+        'system' => 'Sistema',
+        'light' => 'Chiaro',
+        'dark' => 'Scuro',
+        'to_dark' => 'Passa alla modalità scura',
+        'to_light' => 'Passa alla modalità chiara',
     ],
     'js' => [
         'dismiss' => 'Chiudi',

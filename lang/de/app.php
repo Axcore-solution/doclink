@@ -13,6 +13,7 @@ return [
         'reports' => 'Berichte',
         'clinic_profile' => 'Klinikprofil',
         'billing' => 'Abrechnung',
+        'my_profile' => 'Mein Profil',
     ],
     'flash' => [
         'check_form' => 'Bitte überprüfen Sie das Formular',
@@ -44,6 +45,16 @@ return [
         'doctor' => 'Arzt',
         'reception' => 'Empfang',
         'staff' => 'Mitarbeiter',
+    ],
+    'collapse_menu' => 'Menü einklappen',
+    'expand_menu' => 'Menü ausklappen',
+    'theme' => [
+        'label' => 'Design',
+        'system' => 'System',
+        'light' => 'Hell',
+        'dark' => 'Dunkel',
+        'to_dark' => 'Zum dunklen Modus wechseln',
+        'to_light' => 'Zum hellen Modus wechseln',
     ],
     'js' => [
         'dismiss' => 'Schließen',

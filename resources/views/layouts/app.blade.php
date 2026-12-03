@@ -1,11 +1,14 @@
 @php
+  $isDoctorLogin = auth()->user()->isDoctorOnly();
+  $myDoctor = $isDoctorLogin ? auth()->user()->doctorProfile() : null;
   $nav = [
-    [__('app.nav.clinic'), [
+    [__('app.nav.clinic'), array_values(array_filter([
       ['dashboard', __('app.nav.dashboard'), 'dashboard', 'dashboard'],
       ['appointments.index', __('app.nav.appointments'), 'calendar', 'appointments.*'],
       ['patients.index', __('app.nav.patients'), 'users', 'patients.*'],
-      ['doctors.index', __('app.nav.doctors'), 'user-check', 'doctors.*'],
-    ]],
+      $isDoctorLogin ? null : ['doctors.index', __('app.nav.doctors'), 'user-check', 'doctors.*'],
+      $myDoctor ? [['doctors.edit', $myDoctor], __('app.nav.my_profile'), 'user-check', 'doctors.*'] : null,
+    ]))],
   ];
   if (auth()->user()->hasRole('owner')) {
     $nav[] = [__('app.nav.finance'), [
@@ -37,6 +40,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#08161f">
+@include('partials.theme-head', ['sidebar' => true])
 <title>@yield('title', __('app.nav.dashboard')) · Doclink</title>
 <link rel="icon" href="/assets/brand/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/brand/favicon-32.png">
@@ -52,7 +56,7 @@
 <div class="shell">
   <aside class="sidebar" id="sidebar" aria-label="{{ __('app.main_nav') }}">
     <div class="sidebar-logo">
-      <a href="{{ route('dashboard') }}" aria-label="{{ __('app.home_aria') }}"><img src="/assets/brand/doclink-logo-white.png" alt="Doclink" width="126" height="42"></a>
+      <a href="{{ route('dashboard') }}" aria-label="{{ __('app.home_aria') }}"><img class="logo-full" src="/assets/brand/doclink-logo-white.png" alt="Doclink" width="129" height="42"><img class="logo-mark" src="/assets/brand/doclink-mark-white.png" alt="" width="40" height="40"></a>
       <button class="btn btn-ghost btn-icon btn-sm menu-close" type="button" data-drawer-toggle aria-label="{{ __('app.close_menu') }}" style="color:#fff;display:none"><x-icon name="x" /></button>
     </div>
 
@@ -60,7 +64,7 @@
       <div class="nav-group">
         <div class="nav-label">{{ $group }}</div>
         @foreach ($items as [$route, $label, $icon, $pattern])
-          <a href="{{ route($route) }}" class="nav-link {{ request()->routeIs($pattern) ? 'active' : '' }}" @if (request()->routeIs($pattern)) aria-current="page" @endif>
+          <a href="{{ is_array($route) ? route(...$route) : route($route) }}" class="nav-link {{ request()->routeIs($pattern) ? 'active' : '' }}" @if (request()->routeIs($pattern)) aria-current="page" @endif>
             <x-icon :name="$icon" :size="19" />
             <span>{{ $label }}</span>
             @if ($route === 'appointments.index' && $overdueCount > 0)
@@ -72,7 +76,7 @@
     @endforeach
 
     <div class="sidebar-foot">
-      <a href="{{ auth()->user()->hasRole('owner') ? route('settings.edit') : route('dashboard') }}" class="gym-card">
+      <a href="{{ auth()->user()->hasRole('owner') ? route('settings.edit') : route('dashboard') }}" class="gym-card" aria-label="{{ $org?->name }}">
         @if ($org?->logoUrl())
           <span class="gym-logo"><img src="{{ $org->logoUrl() }}" alt=""></span>
         @else
@@ -92,7 +96,7 @@
 
   <div class="main">
     <header class="topbar">
-      <button class="btn btn-ghost btn-icon menu-btn" type="button" data-drawer-toggle aria-label="{{ __('app.open_menu') }}" aria-controls="sidebar"><x-icon name="menu" :size="22" /></button>
+      <button class="btn btn-ghost btn-icon menu-btn" type="button" data-drawer-toggle aria-label="{{ __('app.open_menu') }}" aria-controls="sidebar" aria-expanded="false"><x-icon name="menu" :size="22" /></button>
       <a class="mobile-brand" href="{{ route('dashboard') }}" aria-label="{{ __('app.home_aria') }}"><img src="/assets/brand/icon-192.png" alt="" style="border-radius:9px"></a>
       <div class="crumbs">
         <small>{{ $org?->name }}</small>
@@ -108,6 +112,7 @@
       <div class="topbar-actions">
         <a href="{{ route('appointments.create') }}" class="btn btn-primary enroll-btn"><x-icon name="calendar" :size="17" /> {{ __('app.book_appointment') }}</a>
         <x-lang-switch mode="portal" />
+        <x-theme-toggle />
         <div class="dropdown">
           <button type="button" class="avatar-btn" data-dropdown-toggle aria-label="{{ __('app.account_menu') }}">
             <x-avatar :name="auth()->user()->name" />
@@ -116,6 +121,12 @@
           </button>
           <div class="menu" role="menu">
             <div class="hd">{{ auth()->user()->email }}</div>
+            @if ($myDoctor)
+              <a href="{{ route('doctors.edit', $myDoctor) }}" role="menuitem"><x-icon name="user-check" :size="17" /> {{ __('app.nav.my_profile') }}</a>
+            @endif
+            <div class="hd">{{ __('app.theme.label') }}</div>
+            <x-theme-menu />
+            <div class="sep"></div>
             @if (auth()->user()->hasRole('owner'))
               <a href="{{ route('settings.edit') }}" role="menuitem"><x-icon name="building" :size="17" /> {{ __('app.nav.clinic_profile') }}</a>
               <a href="{{ route('billing.index') }}" role="menuitem"><x-icon name="credit-card" :size="17" /> {{ __('app.nav.billing') }}</a>
@@ -155,7 +166,7 @@
 
 <div class="toasts" aria-live="polite"></div>
 <script type="application/json" id="flash-data">@json($flash)</script>
-@php $i18n = ['locale' => $htmlLang, 'dismiss' => __('app.js.dismiss'), 'cancel' => __('app.js.cancel'), 'confirm' => __('app.js.confirm'), 'areYouSure' => __('app.js.are_you_sure'), 'close' => __('app.js.close'), 'loading' => __('app.js.loading'), 'signed' => __('app.js.signed')]; @endphp
+@php $i18n = ['locale' => $htmlLang, 'dismiss' => __('app.js.dismiss'), 'cancel' => __('app.js.cancel'), 'confirm' => __('app.js.confirm'), 'areYouSure' => __('app.js.are_you_sure'), 'close' => __('app.js.close'), 'loading' => __('app.js.loading'), 'signed' => __('app.js.signed'), 'openMenu' => __('app.open_menu'), 'closeMenu' => __('app.close_menu'), 'collapseMenu' => __('app.collapse_menu'), 'expandMenu' => __('app.expand_menu')]; @endphp
 <script>window.I18N = @json($i18n);</script>
 <script src="/assets/app.js?v={{ $assetVersion }}" defer></script>
 @stack('scripts')

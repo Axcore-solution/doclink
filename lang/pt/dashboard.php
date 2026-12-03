@@ -62,4 +62,13 @@ return [
         'empty_title' => 'Ainda sem pacientes',
         'empty_text' => 'A ficha do paciente é criada automaticamente no primeiro check-in.',
     ],
+    'doctor' => [
+        'next' => 'Próximo paciente',
+        'next_none' => 'Sem mais consultas marcadas',
+        'my_patients' => 'Os meus pacientes',
+        'done_today' => 'Concluídas hoje',
+        'open_visit' => 'Abrir consulta',
+        'awaiting' => 'A aguardar registo',
+        'scope' => 'A mostrar apenas as suas consultas e pacientes.',
+    ],
 ];

@@ -20,10 +20,13 @@ class ExportController extends Controller
 {
     public const DATASETS = ['patients', 'appointments', 'payments', 'ledger', 'expenses', 'summary', 'statement'];
     private const FINANCE = ['ledger', 'expenses', 'summary'];
+    /** Money lists a doctor login never gets (patients and appointments are scoped to their own records). */
+    private const MONEY = ['payments', 'statement'];
 
     public function __invoke(Request $request, string $dataset): Response
     {
         abort_if(in_array($dataset, self::FINANCE, true) && ! $request->user()->hasRole('owner'), 403);
+        abort_if(in_array($dataset, self::MONEY, true) && $request->user()->isDoctorOnly(), 403, __('common.doctor_scope'));
         $format = in_array($request->query('format'), ['csv', 'pdf', 'print'], true) ? (string) $request->query('format') : 'pdf';
         [$title, $sections, $meta, $orientation, $basename] = $this->{$dataset}($request);
 

@@ -92,4 +92,5 @@ return [
         'sat' => 'Saturday',
         'sun' => 'Sunday',
     ],
+    'doctor_scope' => 'This area is not available for doctor logins.',
 ];

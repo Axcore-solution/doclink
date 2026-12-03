@@ -24,7 +24,7 @@ class AppointmentController extends Controller
         $upcoming = ! $request->filled('date');
         $date = $upcoming ? today() : Carbon::parse($request->query('date'))->startOfDay();
         $doctorId = (int) $request->query('doctor');
-        $query = Appointment::with(['doctor', 'patient'])->orderBy('starts_at');
+        $query = Appointment::with(['doctor', 'patient', 'visit'])->orderBy('starts_at');
         $upcoming ? $query->where('starts_at', '>=', today())->limit(200) : $query->whereDate('starts_at', $date->toDateString());
         if ($doctorId) {
             $query->where('doctor_id', $doctorId);
@@ -57,7 +57,7 @@ class AppointmentController extends Controller
             'type' => ['required', 'in:clinic,online'],
             'reason' => ['nullable', 'string', 'max:255'],
         ]);
-        $doctor = Doctor::where('active', true)->findOrFail($data['doctor_id']);
+        $doctor = Doctor::where('active', true)->findOrFail($data['doctor_id']); // a doctor login can only book themselves (scoped)
         $a = $booking->create($doctor, $data, 'reception');
 
         return redirect()->route('appointments.index', ['date' => $a->starts_at->toDateString()])->with('status', __('appointments.flash.booked'))->with('status_detail', __('appointments.flash.booked_detail', ['name' => $a->name, 'time' => \App\Support\Fmt::time($a->starts_at)]));
@@ -71,7 +71,7 @@ class AppointmentController extends Controller
         $appointment->load('doctor');
         $existing = Patient::where('phone_key', $appointment->phone_key)->withCount('visits')->first();
 
-        return view('appointments.checkin', ['a' => $appointment, 'existing' => $existing]);
+        return view('appointments.checkin', ['a' => $appointment, 'existing' => $existing, 'doctors' => Doctor::where('active', true)->orderBy('name')->get()]);
     }
 
     public function checkIn(Request $request, Appointment $appointment): RedirectResponse
@@ -85,7 +85,12 @@ class AppointmentController extends Controller
             'transaction_ref' => ['nullable', 'string', 'max:120'],
             'bank_name' => ['nullable', 'string', 'max:120'],
             'waived_reason' => ['nullable', 'in:'.implode(',', array_keys(Payment::WAIVE_REASONS))],
+            'doctor_id' => ['nullable', 'integer'],
         ]);
+        // reception can hand the visit to another doctor at the desk
+        $doctor = ! empty($data['doctor_id']) && (int) $data['doctor_id'] !== $appointment->doctor_id
+            ? Doctor::where('active', true)->findOrFail($data['doctor_id'])
+            : $appointment->doctor;
         $cents = (int) round($data['amount'] * 100);
 
         $errors = [];
@@ -103,11 +108,11 @@ class AppointmentController extends Controller
             return back()->withInput()->withErrors($errors);
         }
 
-        $patient = DB::transaction(function () use ($appointment, $data, $cents) {
+        $patient = DB::transaction(function () use ($appointment, $data, $cents, $doctor) {
             $patient = Patient::findOrCreateFor($data['name'], $appointment->phone, $data['email'] ?? $appointment->email, $appointment->reason);
 
             Visit::create([
-                'patient_id' => $patient->id, 'doctor_id' => $appointment->doctor_id, 'appointment_id' => $appointment->id,
+                'patient_id' => $patient->id, 'doctor_id' => $doctor->id, 'appointment_id' => $appointment->id,
                 'visited_on' => today(), 'type' => $appointment->type, 'complaint' => $appointment->reason, 'status' => 'open',
             ]);
 
@@ -121,13 +126,13 @@ class AppointmentController extends Controller
                 $account = LedgerAccount::firstOrCreate(['organization_id' => Tenant::id(), 'type' => 'income', 'name' => 'Consultation Income']);
                 $tx = Transaction::create([
                     'organization_id' => Tenant::id(), 'ledger_account_id' => $account->id, 'direction' => 'credit', 'amount_cents' => $cents,
-                    'currency' => Tenant::current()?->currency ?: 'USD', 'description' => 'Consultation: '.$appointment->doctor->name,
+                    'currency' => Tenant::current()?->currency ?: 'USD', 'description' => 'Consultation: '.$doctor->name,
                     'reference_type' => Patient::class, 'reference_id' => $patient->id, 'occurred_on' => today()->toDateString(),
                 ]);
                 $payment->update(['transaction_id' => $tx->id]);
             }
 
-            $appointment->update(['patient_id' => $patient->id, 'name' => $data['name'], 'status' => 'checked_in', 'checked_in_at' => now(), 'paid' => true, 'fee_cents' => $cents]);
+            $appointment->update(['doctor_id' => $doctor->id, 'patient_id' => $patient->id, 'name' => $data['name'], 'status' => 'checked_in', 'checked_in_at' => now(), 'paid' => true, 'fee_cents' => $cents]);
 
             return $patient;
         });

@@ -47,15 +47,20 @@ class PatientController extends Controller
 
     public function show(Patient $patient, CardBuilder $cards): View
     {
-        $patient->load(['visits.doctor', 'visits.items', 'visits.documents', 'documents', 'payments.appointment']);
+        $isDoctor = auth()->user()->isDoctorOnly(); // doctor logins never see payments; visits and documents are confined to their own by the model scope
+        $patient->load(['visits.doctor', 'visits.items', 'visits.documents', 'documents']);
+        if (! $isDoctor) {
+            $patient->load('payments.appointment');
+        }
 
         return view('patients.show', [
             'patient' => $patient,
             'openVisit' => $patient->visits->firstWhere('status', 'open'),
             'upcoming' => $patient->appointments()->with('doctor')->whereIn('status', ['booked', 'checked_in'])->where('starts_at', '>=', now()->startOfDay())->orderBy('starts_at')->get(),
-            'doctors' => Doctor::where('active', true)->orderBy('name')->get(),
+            'doctors' => Doctor::where('active', true)->orderBy('name')->get(), // a doctor login only gets their own profile here
             'cardView' => $cards->viewData($patient->organization, self::cardData($patient)),
-            'totalPaid' => $patient->payments->sum(fn ($p) => $p->amount()),
+            'totalPaid' => $isDoctor ? 0 : $patient->payments->sum(fn ($p) => $p->amount()),
+            'isDoctor' => $isDoctor,
         ]);
     }
 

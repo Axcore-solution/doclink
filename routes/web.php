@@ -57,8 +57,8 @@ Route::middleware(['auth', 'tenant', 'share.tenant', 'subscription.active'])->gr
     Route::get('/appointments/create', [AppointmentController::class, 'create'])->name('appointments.create');
     Route::post('/appointments', [AppointmentController::class, 'store'])->name('appointments.store');
     Route::whereNumber('appointment')->group(function () {
-        Route::get('/appointments/{appointment}/check-in', [AppointmentController::class, 'checkInForm'])->name('appointments.checkin');
-        Route::post('/appointments/{appointment}/check-in', [AppointmentController::class, 'checkIn'])->name('appointments.checkin.store');
+        Route::get('/appointments/{appointment}/check-in', [AppointmentController::class, 'checkInForm'])->name('appointments.checkin')->middleware('not.doctor');
+        Route::post('/appointments/{appointment}/check-in', [AppointmentController::class, 'checkIn'])->name('appointments.checkin.store')->middleware('not.doctor');
         Route::post('/appointments/{appointment}/cancel', [AppointmentController::class, 'cancel'])->name('appointments.cancel');
         Route::post('/appointments/{appointment}/no-show', [AppointmentController::class, 'noShow'])->name('appointments.noshow');
     });
@@ -82,16 +82,18 @@ Route::middleware(['auth', 'tenant', 'share.tenant', 'subscription.active'])->gr
     Route::get('/documents/{document}', [DocumentController::class, 'show'])->name('documents.show')->whereNumber('document');
     Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy')->whereNumber('document');
 
-    Route::get('/doctors', [DoctorController::class, 'index'])->name('doctors.index');
+    Route::get('/doctors', [DoctorController::class, 'index'])->name('doctors.index')->middleware('not.doctor');
     Route::get('/doctors/create', [DoctorController::class, 'create'])->name('doctors.create');
     Route::post('/doctors', [DoctorController::class, 'store'])->name('doctors.store');
     Route::whereNumber('doctor')->group(function () {
         Route::get('/doctors/{doctor}/edit', [DoctorController::class, 'edit'])->name('doctors.edit');
         Route::put('/doctors/{doctor}', [DoctorController::class, 'update'])->name('doctors.update');
         Route::delete('/doctors/{doctor}', [DoctorController::class, 'destroy'])->name('doctors.destroy');
+        Route::post('/doctors/{doctor}/login', [DoctorController::class, 'createLogin'])->name('doctors.login.create');
+        Route::post('/doctors/{doctor}/login/reset', [DoctorController::class, 'resetLogin'])->name('doctors.login.reset');
     });
 
-    Route::get('/invoices/{transaction}', [\App\Http\Controllers\InvoiceController::class, 'show'])->name('invoices.show')->whereNumber('transaction');
+    Route::get('/invoices/{transaction}', [\App\Http\Controllers\InvoiceController::class, 'show'])->name('invoices.show')->whereNumber('transaction')->middleware('not.doctor');
 
     Route::get('/export/{dataset}', ExportController::class)->name('export')->whereIn('dataset', ExportController::DATASETS);
 

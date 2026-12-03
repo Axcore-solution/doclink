@@ -107,4 +107,8 @@ return [
         'transaction_ref' => 'Please enter the transaction ID.',
         'bank_name' => 'Please enter the bank name.',
     ],
+    'reassign' => [
+        'doctor' => 'Doctor',
+        'help' => 'Change only if a different doctor will see this patient.',
+    ],
 ];

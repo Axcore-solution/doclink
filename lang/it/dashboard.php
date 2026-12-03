@@ -62,4 +62,13 @@ return [
         'empty_title' => 'Ancora nessun paziente',
         'empty_text' => 'La cartella clinica viene creata automaticamente al primo check-in.',
     ],
+    'doctor' => [
+        'next' => 'Prossimo paziente',
+        'next_none' => 'Nessun altro appuntamento in programma',
+        'my_patients' => 'I miei pazienti',
+        'done_today' => 'Completati oggi',
+        'open_visit' => 'Apri la visita',
+        'awaiting' => 'In attesa di accettazione',
+        'scope' => 'Vengono mostrati solo i tuoi appuntamenti e pazienti.',
+    ],
 ];

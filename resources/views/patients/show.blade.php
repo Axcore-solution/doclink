@@ -2,7 +2,7 @@
 @section('title', $patient->name)
 @push('head')<style>@include('core-saas::cards.styles')
 .tl{position:relative;padding-left:26px}.tl:before{content:"";position:absolute;left:8px;top:6px;bottom:0;width:2px;background:var(--ink-100)}
-.tl-item{position:relative;padding:0 0 22px}.tl-item:before{content:"";position:absolute;left:-23px;top:5px;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--indigo-500)}
+.tl-item{position:relative;padding:0 0 22px}.tl-item:before{content:"";position:absolute;left:-23px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:3px solid var(--indigo-500)}
 .tl-item.open:before{border-color:var(--amber-500)}
 .rx{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}.rx th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-400);text-align:left;padding:6px 8px;background:var(--ink-50)}.rx td{padding:7px 8px;border-bottom:1px solid var(--ink-100)}
 .lbl2{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-400);margin-top:12px}</style>@endpush
@@ -18,7 +18,7 @@
     <div class="dropdown"><button type="button" class="btn btn-secondary btn-icon" data-dropdown-toggle aria-label="{{ __('patients.show.more') }}"><x-icon name="more" :size="18" /></button>
       <div class="menu"><a href="{{ route('patients.edit', $patient) }}"><x-icon name="edit" :size="16" /> {{ __('patients.show.edit') }}</a>
         <a href="{{ route('appointments.create', ['name' => $patient->name, 'phone' => $patient->phone, 'email' => $patient->email]) }}"><x-icon name="calendar" :size="16" /> {{ __('patients.show.book') }}</a>
-        <a href="{{ route('export', ['dataset' => 'statement', 'patient' => $patient->id, 'format' => 'pdf']) }}"><x-icon name="file-text" :size="16" /> {{ __('patients.show.statement') }}</a></div></div>
+        @unless ($isDoctor)<a href="{{ route('export', ['dataset' => 'statement', 'patient' => $patient->id, 'format' => 'pdf']) }}"><x-icon name="file-text" :size="16" /> {{ __('patients.show.statement') }}</a>@endunless</div></div>
   </div>
 </div>
 
@@ -73,12 +73,14 @@
     @endif
     <section class="card" data-animate style="--i:5">
       <div class="card-head"><div><h3>{{ __('patients.show.details') }}</h3></div></div>
-      <div class="card-body"><dl class="dl"><dt>{{ __('patients.show.phone') }}</dt><dd>{{ $patient->phone }}</dd><dt>{{ __('patients.show.email') }}</dt><dd>{{ $patient->email ?: __('patients.show.not_added') }}</dd><dt>{{ __('patients.show.dob') }}</dt><dd>{{ $patient->dob ? \App\Support\Fmt::date($patient->dob) : __('patients.show.not_added') }}</dd><dt>{{ __('patients.show.address') }}</dt><dd>{{ $patient->address ?: __('patients.show.not_added') }}</dd><dt>{{ __('patients.show.total_paid') }}</dt><dd>{{ $money($totalPaid) }}</dd></dl></div>
+      <div class="card-body"><dl class="dl"><dt>{{ __('patients.show.phone') }}</dt><dd>{{ $patient->phone }}</dd><dt>{{ __('patients.show.email') }}</dt><dd>{{ $patient->email ?: __('patients.show.not_added') }}</dd><dt>{{ __('patients.show.dob') }}</dt><dd>{{ $patient->dob ? \App\Support\Fmt::date($patient->dob) : __('patients.show.not_added') }}</dd><dt>{{ __('patients.show.address') }}</dt><dd>{{ $patient->address ?: __('patients.show.not_added') }}</dd>@unless ($isDoctor)<dt>{{ __('patients.show.total_paid') }}</dt><dd>{{ $money($totalPaid) }}</dd>@endunless</dl></div>
     </section>
+    @unless ($isDoctor)
     <section class="card" data-animate style="--i:6">
       <div class="card-head"><div><h3>{{ __('patients.show.payments') }}</h3></div></div>
       <div class="list">@forelse ($patient->payments as $p)<div class="list-item"><span class="icon-chip {{ $p->isWaived() ? 'amber' : 'green' }}"><x-icon name="{{ $p->isWaived() ? 'info' : 'banknote' }}" :size="17" /></span><div class="grow"><b>{{ $p->isWaived() ? __('patients.show.no_fee') : $money($p->amount()) }}</b><small>{{ \App\Support\Fmt::date($p->created_at) }} · {{ $p->isWaived() ? \App\Models\Payment::waiveLabel($p->waived_reason) : \App\Models\Payment::methodLabel($p->method) }}{{ $p->transaction_ref ? ' · '.$p->transaction_ref : '' }}</small></div>@if ($p->transaction_id)<a class="btn btn-ghost btn-sm" href="{{ route('invoices.show', $p->transaction_id) }}" target="_blank" rel="noopener" title="{{ __('patients.show.receipt') }}"><x-icon name="receipt" :size="15" /></a>@endif</div>@empty<x-empty-state icon="banknote" :title="__('patients.show.no_payments')" />@endforelse</div>
     </section>
+    @endunless
     @if ($patient->documents->count())
       <section class="card" data-animate style="--i:7"><div class="card-head"><div><h3>{{ __('patients.show.all_documents') }}</h3></div></div><div class="list">@foreach ($patient->documents as $doc)<a class="list-item" href="{{ route('documents.show', $doc) }}" target="_blank" rel="noopener"><span class="icon-chip"><x-icon name="file-text" :size="17" /></span><div class="grow"><b>{{ $doc->title }}</b><small>{{ \App\Support\Fmt::date($doc->created_at) }} · {{ $doc->sizeLabel() }}</small></div></a>@endforeach</div></section>
     @endif
