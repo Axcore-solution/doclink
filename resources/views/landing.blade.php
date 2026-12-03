@@ -230,6 +230,7 @@ footer a:hover{color:#fff}footer li{margin-bottom:2px;list-style:none}footer li 
 .rv{opacity:0;transform:translateY(18px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
 .rv.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}.phone{transform:none}.slots div.pick{background:var(--teal);color:#fff;border-color:var(--teal)}}
+@media (max-width:640px){.hdr .sws{display:none}}
 </style>
 </head>
 <body>
