@@ -917,7 +917,7 @@ p .card-link,.muted .card-link{display:inline;min-height:0;font-weight:600}
 .date-chip:hover{border-color:var(--ink-300)}
 .date-chip:focus-within{border-color:var(--indigo-500);box-shadow:var(--ring)}
 .date-chip.is-today > svg:first-child{color:var(--teal-600)}
-.date-chip input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer;font-size:16px;-webkit-appearance:none;appearance:none}
+.date-chip input{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);margin:0;padding:0;border:0;opacity:0;cursor:pointer;font-size:16px;-webkit-appearance:none;appearance:none}
 .date-chip input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;margin:0;padding:0;opacity:0;cursor:pointer}
 .doctor-filter{display:flex}
 .doctor-filter .select{min-width:210px;height:40px}
@@ -1106,3 +1106,5 @@ html[data-theme="dark"] .choice input:checked + .box .choice-ic{background:var(-
   .topbar .tb-lang .lang-btn{width:44px;padding:0}.topbar .tb-lang .lang-btn > span,.topbar .tb-lang .lang-btn > svg:last-child{display:none}
   .topbar-actions{gap:6px}
 }
+/* the card preview in the side column scales down where that column is narrow */
+@media (min-width:1024px) and (max-width:1365px){.patient-grid .card-frame.thumb,.settings-grid .card-frame.thumb{--s:.86}}
