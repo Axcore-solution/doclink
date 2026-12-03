@@ -76,7 +76,7 @@ class AppointmentController extends Controller
 
     public function checkIn(Request $request, Appointment $appointment): RedirectResponse
     {
-        abort_unless($appointment->isActive(), 404);
+        abort_unless($appointment->status === 'booked', 404); // checked-in, completed or cancelled appointments cannot be checked in (and charged) again
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'email' => ['nullable', 'email', 'max:160'],
