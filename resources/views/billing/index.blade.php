@@ -55,7 +55,7 @@
 
   <section class="card card-pad" data-animate style="--i:2">
     <h3>{{ __('billing.questions') }}</h3>
-    <p class="muted mt-2">{!! __('billing.contact', ['email' => '<a class="card-link" href="mailto:mail@axcore.org">mail@axcore.org</a>', 'whatsapp' => '<a class="card-link" href="https://wa.me/393522011812" target="_blank" rel="noopener">+39 352 201 1812</a>']) !!}</p>
+    <p class="muted mt-2 text-links">{!! __('billing.contact', ['email' => '<a class="card-link" href="mailto:mail@axcore.org">mail@axcore.org</a>', 'whatsapp' => '<a class="card-link" href="https://wa.me/393522011812" target="_blank" rel="noopener">+39 352 201 1812</a>']) !!}</p>
   </section>
 </div>
 

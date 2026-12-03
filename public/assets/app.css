@@ -881,7 +881,7 @@ a.setup-step:hover{border-color:var(--indigo-300);background:var(--hover)}
 .row-go{flex:none}
 .row-actions{align-items:center}
 .card-head .card-link{flex:none;white-space:nowrap}
-p .card-link,.muted .card-link{display:inline;min-height:0;font-weight:600}
+.text-links .card-link{display:inline;min-height:0;font-weight:600}
 .date-chip.is-busy{opacity:.65;pointer-events:none}
 @media (max-width:767px){.list-item .when{display:none}}
 
