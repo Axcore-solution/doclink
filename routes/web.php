@@ -28,25 +28,25 @@ Route::get('/ui-language/{code}', function (string $code) {
 
     return back(fallback: '/')->withCookie(cookie('lang', $code, 60 * 24 * 365));
 })->name('ui.lang');
-Route::post('/demo-requests', [DemoRequestController::class, 'store'])->name('demo-requests.store')->middleware('throttle:10,1');
+Route::post('/demo-requests', [DemoRequestController::class, 'store'])->name('demo-requests.store')->middleware('throttle:10,1,demo');
 
 // ---- Public (no login): doctor pages, booking, patient's own appointment page, calendar feeds, QR check ----
 Route::get('/d/{slug}', [PublicDoctorController::class, 'show'])->name('doctor.public');
-Route::get('/d/{slug}/slots', [PublicDoctorController::class, 'slots'])->name('doctor.slots')->middleware('throttle:60,1');
-Route::post('/d/{slug}/book', [PublicDoctorController::class, 'book'])->name('doctor.book')->middleware('throttle:12,1');
+Route::get('/d/{slug}/slots', [PublicDoctorController::class, 'slots'])->name('doctor.slots')->middleware('throttle:60,1,slots');
+Route::post('/d/{slug}/book', [PublicDoctorController::class, 'book'])->name('doctor.book')->middleware('throttle:12,1,book');
 Route::get('/a/{token}', [PublicDoctorController::class, 'appointment'])->name('appointments.public');
 Route::get('/a/{token}/calendar.ics', [PublicDoctorController::class, 'appointmentIcs'])->name('appointments.public.ics');
-Route::post('/a/{token}/cancel', [PublicDoctorController::class, 'cancel'])->name('appointments.public.cancel')->middleware('throttle:10,1');
-Route::get('/calendar/{token}.ics', [PublicDoctorController::class, 'feed'])->name('calendar.feed')->middleware('throttle:60,1');
-Route::get('/v/{token}', [VerifyController::class, 'show'])->name('verify')->middleware('throttle:60,1');
+Route::post('/a/{token}/cancel', [PublicDoctorController::class, 'cancel'])->name('appointments.public.cancel')->middleware('throttle:10,1,cancel');
+Route::get('/calendar/{token}.ics', [PublicDoctorController::class, 'feed'])->name('calendar.feed')->middleware('throttle:60,1,feed');
+Route::get('/v/{token}', [VerifyController::class, 'show'])->name('verify')->middleware('throttle:60,1,verify');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'show'])->name('login');
-    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:10,1');
+    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:10,1,login');
     Route::get('/forgot-password', [PasswordResetController::class, 'request'])->name('password.request');
-    Route::post('/forgot-password', [PasswordResetController::class, 'email'])->name('password.email')->middleware('throttle:5,1');
+    Route::post('/forgot-password', [PasswordResetController::class, 'email'])->name('password.email')->middleware('throttle:5,1,forgot');
     Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
-    Route::post('/reset-password', [PasswordResetController::class, 'update'])->name('password.update')->middleware('throttle:10,1');
+    Route::post('/reset-password', [PasswordResetController::class, 'update'])->name('password.update')->middleware('throttle:10,1,reset');
 });
 Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 

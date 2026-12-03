@@ -134,13 +134,14 @@ final class Fmt
     {
         $locale = self::loc($locale);
         $prevCarbon = Carbon::getLocale();
+        $prevApp = app()->getLocale();
         try {
-            return \Illuminate\Support\Facades\App::withLocale($locale, function () use ($fn, $locale) {
-                Carbon::setLocale(Locales::base($locale));
+            app()->setLocale($locale);
+            Carbon::setLocale(Locales::base($locale));
 
-                return $fn();
-            });
+            return $fn();
         } finally {
+            app()->setLocale($prevApp);
             Carbon::setLocale($prevCarbon);
         }
     }

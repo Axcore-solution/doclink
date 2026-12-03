@@ -8,6 +8,11 @@ class DemoRequest extends Model
 {
     protected $fillable = ['name', 'gym_name', 'email', 'phone', 'message', 'contacted_at'];
 
+    public function getClinicNameAttribute(): string
+    {
+        return (string) $this->gym_name;
+    }
+
     protected $casts = [
         'contacted_at' => 'datetime',
     ];

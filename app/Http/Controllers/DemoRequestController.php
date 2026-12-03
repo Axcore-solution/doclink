@@ -20,7 +20,7 @@ class DemoRequestController extends Controller
             'message' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        $demoRequest = DemoRequest::create($data);
+        $demoRequest = DemoRequest::create(['gym_name' => $data['clinic_name']] + collect($data)->except('clinic_name')->all());
 
         Mail::to(config('mail.demo_requests_to', 'perfect.fahad@gmail.com'))
             ->send(new NewDemoRequest($demoRequest));
