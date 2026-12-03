@@ -24,9 +24,9 @@
     stack.appendChild(el);
     var close = function () { if (el.classList.contains('out')) return; el.classList.add('out'); setTimeout(function () { el.remove(); }, 300); };
     el.querySelector('.x').addEventListener('click', close);
-    var t = setTimeout(close, 4800);
-    el.addEventListener('mouseenter', function () { clearTimeout(t); el.querySelector('.bar').style.animationPlayState = 'paused'; });
-    el.addEventListener('mouseleave', function () { t = setTimeout(close, 1600); });
+    var timer = setTimeout(close, 4800);
+    el.addEventListener('mouseenter', function () { clearTimeout(timer); el.querySelector('.bar').style.animationPlayState = 'paused'; });
+    el.addEventListener('mouseleave', function () { timer = setTimeout(close, 1600); });
   }
   window.GM = { toast: toast };
   var flash = $('#flash-data');
