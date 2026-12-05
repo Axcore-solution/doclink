@@ -275,7 +275,7 @@ footer a:hover{color:#fff}footer li{margin-bottom:2px;list-style:none}footer li 
 .stage{min-height:420px;align-items:flex-start}
 .phone{width:min(290px,100%)}
 .hd{display:none}
-@media (min-width:1100px){.stage{justify-content:flex-end;max-width:500px;margin-left:auto;width:100%}.hd{display:block;position:absolute;left:-10px;top:96px;z-index:3;width:226px;background:var(--card);color:var(--ink);border-radius:18px;padding:12px;box-shadow:0 30px 60px -24px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.08)}.t1{left:30px;bottom:-24px}}
+@media (min-width:1100px){.stage{justify-content:flex-end;max-width:500px;margin-left:auto;width:100%}.hd{display:block;position:absolute;left:-52px;top:110px;z-index:3;width:226px;background:var(--card);color:var(--ink);border-radius:18px;padding:12px;box-shadow:0 30px 60px -24px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.08)}.t1{left:30px;bottom:-24px}}
 .hd h4{font:600 12.5px 'Poppins';margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
 .hd h4 i{font-style:normal;font:600 10px 'Inter';color:var(--accent);background:var(--teal-50);padding:2px 8px;border-radius:99px}
 .hrow{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:11.5px}
