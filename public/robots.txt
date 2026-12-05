@@ -1,2 +1,26 @@
 User-agent: *
-Disallow:
+Allow: /$
+Allow: /signup
+Allow: /login
+Allow: /d/
+Disallow: /dashboard
+Disallow: /appointments
+Disallow: /patients
+Disallow: /doctors
+Disallow: /accounting
+Disallow: /settings
+Disallow: /billing
+Disallow: /visits
+Disallow: /documents
+Disallow: /invoices
+Disallow: /export
+Disallow: /a/
+Disallow: /v/
+Disallow: /calendar/
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /ui-language
+Disallow: /logout
+Disallow: /demo-requests
+
+Sitemap: https://doclink.axcore.org/sitemap.xml
