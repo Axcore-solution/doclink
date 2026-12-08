@@ -20,6 +20,7 @@
       ['billing.index', __('app.nav.billing'), 'credit-card', 'billing.*'],
     ]];
   }
+  $nav[count($nav) - 1][1][] = ['support.index', __('core-saas::support.nav'), 'info', 'support.*'];
   // the top bar shows where you are (the section), never a long page title that would have to be cut off
   $section = null;
   foreach ($nav as [, $items]) {
