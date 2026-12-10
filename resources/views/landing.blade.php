@@ -753,5 +753,6 @@ html[data-theme="dark"] .bd.w{background:#3a2c0c;color:#f6c65a}html[data-theme="
   var g = document.querySelector('[data-goto]'); if (g) { setTimeout(function () { g.scrollIntoView(); }, 50); }
 })();
 </script>
+<script src="https://axcore.org/wp-content/plugins/axcore-sales-bot/assets/axb-widget.js" data-axb-rest="https://axcore.org/wp-json/axcore-bot/v1/" data-axb-product="doclink" defer></script>
 </body>
 </html>
